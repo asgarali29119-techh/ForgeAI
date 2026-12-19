@@ -1,1631 +1,1244 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ForgeAI — Instant AI App & Game Builder</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#040807" />
+  <title>ForgeAI — Build Working Apps & Games in 60s</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: { obsidian: '#040807' }
+        }
+      }
+    };
+  </script>
+
+  <!-- React 18 & Babel Standalone CDNs -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
   <style>
-    :root {
-      --bg-base: #030a06;
-      --bg-surface: #07140d;
-      --bg-card: #0a1c12;
-      --bg-card-hover: #0e2619;
-      --bg-input: #05100a;
-      --neon: #00ff88;
-      --neon-dim: #00cc6a;
-      --neon-soft: rgba(0, 255, 136, 0.12);
-      --neon-glow: 0 0 18px rgba(0, 255, 136, 0.35);
-      --border: rgba(0, 255, 136, 0.18);
-      --border-strong: rgba(0, 255, 136, 0.45);
-      --text-main: #ecfdf5;
-      --text-muted: #86b89c;
-      --text-dim: #537a64;
-      --danger: #ff4d6d;
-      --danger-soft: rgba(255, 77, 109, 0.14);
-      --warning: #ffb703;
-      --warning-soft: rgba(255, 183, 3, 0.14);
-      --radius: 14px;
-      --radius-sm: 10px;
-      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
     body {
-      font-family: var(--font);
-      background-color: var(--bg-base);
-      background-image:
-        radial-gradient(circle at 15% 10%, rgba(0, 255, 136, 0.08), transparent 38%),
-        radial-gradient(circle at 85% 80%, rgba(0, 204, 106, 0.06), transparent 40%),
-        linear-gradient(rgba(0, 255, 136, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 255, 136, 0.025) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
-      color: var(--text-main);
-      min-height: 100vh;
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    button, input, textarea, select {
-      font-family: inherit;
-      color: inherit;
-    }
-
-    /* Header */
-    .header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(3, 10, 6, 0.88);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .header-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 14px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-    }
-
-    .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #00ff88, #00994d);
-      color: #021208;
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 19px;
-      box-shadow: var(--neon-glow);
-    }
-
-    .brand-text h1 {
-      font-size: 1.2rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .brand-text h1 span {
-      color: var(--neon);
-    }
-
-    .brand-text p {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .builds-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: var(--neon-soft);
-      border: 1px solid var(--border-strong);
-      color: var(--neon);
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      box-shadow: 0 0 12px rgba(0, 255, 136, 0.14);
-    }
-
-    .builds-badge:hover {
-      transform: translateY(-1px);
-      box-shadow: var(--neon-glow);
-    }
-
-    .builds-badge.empty {
-      background: var(--danger-soft);
-      border-color: rgba(255, 77, 109, 0.5);
-      color: #ff859b;
-      box-shadow: 0 0 14px rgba(255, 77, 109, 0.2);
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: currentColor;
-      box-shadow: 0 0 8px currentColor;
-    }
-
-    /* Navigation Tabs */
-    .nav-tabs {
-      max-width: 1120px;
-      margin: 18px auto 0;
-      padding: 0 20px;
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .tab-btn {
-      padding: 10px 18px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--bg-surface);
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: all 0.2s ease;
-    }
-
-    .tab-btn:hover {
-      border-color: var(--border-strong);
-      color: var(--text-main);
-    }
-
-    .tab-btn.active {
-      background: var(--neon-soft);
-      border-color: var(--neon);
-      color: var(--neon);
-      box-shadow: 0 0 14px rgba(0, 255, 136, 0.16);
-    }
-
-    .tab-count {
-      background: rgba(0, 255, 136, 0.18);
-      color: var(--neon);
-      padding: 1px 7px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-    }
-
-    /* Main Container */
-    .container {
-      max-width: 1120px;
-      margin: 20px auto 60px;
-      padding: 0 20px;
-    }
-
-    .tab-panel {
-      display: none;
-      animation: fadeIn 0.22s ease;
-    }
-
-    .tab-panel.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Cards */
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-    }
-
-    .card + .card {
-      margin-top: 18px;
-    }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-
-    .card-title {
-      font-size: 1.1rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--text-main);
-    }
-
-    .card-sub {
-      font-size: 0.87rem;
-      color: var(--text-muted);
-      margin-bottom: 16px;
-    }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 16px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--bg-surface);
-      color: var(--text-main);
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      text-decoration: none;
-    }
-
-    .btn:hover:not(:disabled) {
-      border-color: var(--border-strong);
-      background: var(--bg-card-hover);
-      transform: translateY(-1px);
-    }
-
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .btn.active-mode {
-      border-color: var(--neon);
-      background: var(--neon-soft);
-      color: var(--neon);
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #00ff88, #00cc6a);
-      color: #03150a;
-      border: none;
-      font-weight: 800;
-      box-shadow: var(--neon-glow);
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: linear-gradient(135deg, #2bff9d, #00e075);
-      box-shadow: 0 0 24px rgba(0, 255, 136, 0.55);
-    }
-
-    .btn-whatsapp {
-      background: #16a34a;
-      border-color: #22c55e;
-      color: #ffffff;
-      font-weight: 700;
-    }
-
-    .btn-whatsapp:hover:not(:disabled) {
-      background: #15803d;
-    }
-
-    .btn-danger {
-      background: var(--danger-soft);
-      border-color: rgba(255, 77, 109, 0.4);
-      color: #ff859b;
-    }
-
-    .btn-sm {
-      padding: 7px 12px;
-      font-size: 0.82rem;
-    }
-
-    /* Inputs */
-    .input, .textarea, .select {
-      width: 100%;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
-      color: var(--text-main);
-      font-size: 0.94rem;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    .input:focus, .textarea:focus, .select:focus {
-      border-color: var(--neon);
-      box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.14);
-    }
-
-    .textarea {
-      min-height: 125px;
-      resize: vertical;
-      line-height: 1.55;
-    }
-
-    .input-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .input-row .input {
-      flex: 1;
-      min-width: 190px;
-    }
-
-    /* Builder Hero */
-    .hero-box {
-      position: relative;
-      overflow: hidden;
-      border-color: var(--border-strong);
-    }
-
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--neon);
-      background: var(--neon-soft);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-    }
-
-    .hero-title {
-      font-size: 1.65rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-bottom: 6px;
-    }
-
-    .hero-title span {
-      color: var(--neon);
-    }
-
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 12px 0 16px;
-    }
-
-    .chip {
-      font-size: 0.8rem;
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg-surface);
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: all 0.18s;
-    }
-
-    .chip:hover {
-      border-color: var(--neon);
-      color: var(--neon);
-      background: var(--neon-soft);
-    }
-
-    .builder-actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: 14px;
-      flex-wrap: wrap;
-    }
-
-    .api-warning {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 16px;
-      border-radius: var(--radius-sm);
-      background: var(--warning-soft);
-      border: 1px solid rgba(255, 183, 3, 0.35);
-      color: #ffd166;
-      font-size: 0.86rem;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
-
-    .limit-banner {
-      padding: 18px;
-      border-radius: var(--radius);
-      background: linear-gradient(135deg, rgba(255, 77, 109, 0.12), rgba(0, 255, 136, 0.08));
-      border: 1px solid rgba(255, 77, 109, 0.4);
-      margin-bottom: 18px;
-    }
-
-    .limit-banner h3 {
-      color: #ff99ac;
-      margin-bottom: 6px;
-      font-size: 1.05rem;
-    }
-
-    /* Generating Loader */
-    .loader-box {
-      display: none;
-      margin-top: 18px;
-      padding: 20px;
-      border-radius: var(--radius);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      text-align: center;
-    }
-
-    .loader-box.active {
-      display: block;
-    }
-
-    .spinner {
-      width: 38px;
-      height: 38px;
-      border: 3px solid rgba(0, 255, 136, 0.2);
-      border-top-color: var(--neon);
-      border-radius: 50%;
-      margin: 0 auto 12px;
-      animation: spin 0.8s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    /* Refer & Earn Card */
-    .refer-card {
-      background: linear-gradient(160deg, #091d12 0%, #07140d 100%);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      padding: 20px;
-    }
-
-    .refer-badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--neon-soft);
-      color: var(--neon);
-      font-size: 0.76rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .refer-code-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--bg-input);
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius-sm);
-      padding: 10px 14px;
-      margin: 12px 0;
-      flex-wrap: wrap;
-    }
-
-    .refer-code-value {
-      font-family: var(--mono);
-      color: var(--neon);
-      font-weight: 700;
-      font-size: 0.95rem;
-      word-break: break-all;
-    }
-
-    .progress-wrap {
-      margin: 14px 0 4px;
-    }
-
-    .progress-labels {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.85rem;
-      margin-bottom: 7px;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .progress-labels strong {
-      color: var(--neon);
-    }
-
-    .progress-bar {
-      width: 100%;
-      height: 11px;
-      background: var(--bg-input);
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #00cc6a, #00ff88);
-      box-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
-      transition: width 0.4s ease;
-    }
-
-    /* My Apps Grid */
-    .apps-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 16px;
-    }
-
-    .app-item {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      transition: border-color 0.2s, transform 0.2s;
-    }
-
-    .app-item:hover {
-      border-color: var(--border-strong);
-      transform: translateY(-2px);
-    }
-
-    .app-item h4 {
-      font-size: 1rem;
-      color: var(--text-main);
-      margin-bottom: 4px;
-    }
-
-    .app-item p {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .app-meta {
-      font-size: 0.74rem;
-      color: var(--text-dim);
-      margin-top: 6px;
-    }
-
-    .app-item-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 48px 20px;
-      color: var(--text-muted);
-    }
-
-    /* Live Preview & Mobile Frame */
-    .preview-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 200;
-      background: var(--bg-base);
-      display: none;
-      flex-direction: column;
-    }
-
-    .preview-overlay.active {
-      display: flex;
-    }
-
-    .preview-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 16px;
-      background: var(--bg-surface);
-      border-bottom: 1px solid var(--border-strong);
-      flex-wrap: wrap;
-    }
-
-    .preview-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .preview-title {
-      font-weight: 700;
-      font-size: 0.96rem;
-      color: var(--neon);
-    }
-
-    .preview-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .preview-body {
-      flex: 1;
-      position: relative;
-      background: #040d08;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .preview-stage {
-      width: 100%;
-      height: 100%;
-      background: #ffffff;
-      transition: all 0.25s ease;
-    }
-
-    .preview-stage.mobile-mode {
-      width: 390px;
-      max-width: 96vw;
-      height: calc(100% - 28px);
-      max-height: 780px;
-      border-radius: 28px;
-      border: 3px solid var(--border-strong);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75), var(--neon-glow);
-      overflow: hidden;
-    }
-
-    .preview-iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-      background: #ffffff;
-    }
-
-    .code-viewer {
-      position: absolute;
-      inset: 0;
-      background: #040d08;
-      color: #a7f3d0;
-      font-family: var(--mono);
-      font-size: 0.84rem;
-      padding: 18px;
-      overflow: auto;
-      white-space: pre-wrap;
-      word-break: break-word;
-      display: none;
-    }
-
-    .code-viewer.active {
-      display: block;
-    }
-
-    /* Inline Live Mobile Preview Card */
-    .mini-preview-card {
-      margin-top: 18px;
-      display: none;
-    }
-
-    .mini-preview-card.active {
-      display: block;
-    }
-
-    .mini-stage-wrap {
-      background: #040d08;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 14px;
-      display: flex;
-      justify-content: center;
-    }
-
-    .mini-iframe-wrap {
-      width: 100%;
-      height: 520px;
-      border-radius: var(--radius-sm);
-      overflow: hidden;
-      border: 1px solid var(--border-strong);
-      background: #ffffff;
-      transition: width 0.25s ease, border-radius 0.25s ease;
-    }
-
-    .mini-iframe-wrap.mobile-mode {
-      width: 390px;
-      max-width: 100%;
-      border-radius: 24px;
-      border: 3px solid var(--border-strong);
-      box-shadow: var(--neon-glow);
-    }
-
-    /* Refer Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 150;
-      background: rgba(2, 8, 5, 0.82);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      overflow-y: auto;
-    }
-
-    .modal-backdrop.active {
-      display: flex;
-    }
-
-    .modal {
-      width: 100%;
-      max-width: 580px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      border-radius: 18px;
-      padding: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), var(--neon-glow);
-      max-height: 92vh;
-      overflow-y: auto;
-      position: relative;
-    }
-
-    .modal-close {
-      position: absolute;
-      top: 16px;
-      right: 16px;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--bg-surface);
-      color: var(--text-muted);
-      font-size: 1.1rem;
-      cursor: pointer;
-    }
-
-    .modal-close:hover {
-      border-color: var(--neon);
-      color: var(--neon);
-    }
-
-    /* Toast */
-    .toast-container {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 300;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-width: 350px;
-    }
-
-    .toast {
-      background: #0b2215;
-      border: 1px solid var(--neon);
-      color: var(--text-main);
-      padding: 12px 16px;
-      border-radius: var(--radius-sm);
-      font-size: 0.88rem;
-      font-weight: 600;
-      box-shadow: var(--neon-glow);
-      animation: fadeIn 0.2s ease;
-    }
-
-    .toast.error {
-      border-color: var(--danger);
-      background: #230910;
-      box-shadow: 0 0 16px rgba(255, 77, 109, 0.35);
-    }
-
-    .muted-note {
-      font-size: 0.8rem;
-      color: var(--text-dim);
-    }
-
-    @media (max-width: 640px) {
-      .hero-title { font-size: 1.35rem; }
-      .preview-toolbar { padding: 8px 10px; }
-    }
+      background-color: #040807;
+      color: #f1f5f9;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-card {
+      background: rgba(12, 22, 19, 0.74);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body>
+<body class="bg-[#040807] text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <div id="root"></div>
 
-  <!-- Header -->
-  <header class="header">
-    <div class="header-inner">
-      <div class="brand" onclick="switchTab('builder')">
-        <div class="brand-icon">⚡</div>
-        <div class="brand-text">
-          <h1>Forge<span>AI</span></h1>
-          <p>Prompt to Live Interactive App</p>
-        </div>
-      </div>
+  <script type="text/babel">
+    const { useState, useEffect } = React;
 
-      <div class="header-right">
-        <button id="topBuildsBadge" class="builds-badge" onclick="openReferModal()">
-          <span class="dot"></span>
-          <span id="topBuildsText">2/2 Free Builds</span>
-        </button>
-        <button class="btn btn-sm" onclick="openReferModal()">🎁 Refer & Earn</button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Navigation Tabs -->
-  <nav class="nav-tabs">
-    <button class="tab-btn active" data-tab="builder" onclick="switchTab('builder')">
-      🛠️ Builder
-    </button>
-    <button class="tab-btn" data-tab="apps" onclick="switchTab('apps')">
-      📦 My Apps <span id="appsCountBadge" class="tab-count">0</span>
-    </button>
-    <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">
-      ⚙️ Settings & Referrals
-    </button>
-  </nav>
-
-  <!-- Main Content -->
-  <main class="container">
-
-    <!-- BUILDER TAB -->
-    <section id="tab-builder" class="tab-panel active">
-
-      <div id="apiKeyWarning" class="api-warning" style="display:none;">
-        <span>🔑 Add your Google Gemini API key in Settings to generate live apps.</span>
-        <button class="btn btn-sm btn-primary" onclick="switchTab('settings')">Open Settings</button>
-      </div>
-
-      <!-- 0/2 Free Builds Reached Banner with Refer & Earn -->
-      <div id="zeroBuildsBanner" class="limit-banner" style="display:none;">
-        <h3>⚠️ 0/2 Free Builds Remaining</h3>
-        <p class="card-sub" style="margin-bottom:12px;">
-          You've used your 2 free builds! Share ForgeAI with <strong>15 friends</strong> who install &amp; join using your link to automatically unlock <strong>+5 extra Free Builds</strong>.
-        </p>
-        <div class="input-row">
-          <button class="btn btn-primary" onclick="openReferModal(true)">🎁 Refer &amp; Earn (+5 Free Builds)</button>
-          <button class="btn btn-whatsapp" onclick="shareOnWhatsApp()">💬 Share on WhatsApp</button>
-        </div>
-      </div>
-
-      <div class="card hero-box">
-        <div class="hero-badge">✨ AI Full-Stack HTML5 Generator</div>
-        <h2 class="hero-title">Build any <span>App or Game</span> in seconds</h2>
-        <p class="card-sub">
-          Describe what you want. ForgeAI writes complete, interactive HTML/CSS/JS code, launches a Live Mobile &amp; Full-Screen Preview, and lets you download `.html` instantly.
-        </p>
-
-        <textarea
-          id="promptInput"
-          class="textarea"
-          placeholder="Example: Build a neon cyberpunk Snake game with score tracking, speed levels, sound effects using Web Audio API, and mobile swipe controls..."
-        ></textarea>
-
-        <div class="chips">
-          <button class="chip" onclick="useTemplate('Build a sleek dark-mode Expense Tracker with categories, localStorage saving, and an interactive spending chart')">💰 Expense Tracker</button>
-          <button class="chip" onclick="useTemplate('Create a Neon Arcade Space Shooter game with keyboard & touch controls, boss waves, particle explosions, and high score')">🚀 Space Shooter Game</button>
-          <button class="chip" onclick="useTemplate('Build a Pomodoro Focus Timer with ambient lo-fi synth toggle, task checklist, and daily streak counter')">⏱️ Pomodoro Focus App</button>
-          <button class="chip" onclick="useTemplate('Create an AI-style Tic-Tac-Toe game with unbeatable minimax mode, 2-player mode, and neon win animations')">🎮 Neon Tic-Tac-Toe</button>
-        </div>
-
-        <div class="builder-actions">
-          <div class="muted-note">
-            1 build credit is used only after successful generation.
-          </div>
-          <button id="generateBtn" class="btn btn-primary" onclick="generateApp()">
-            ⚡ Forge App Now
-          </button>
-        </div>
-
-        <div id="loaderBox" class="loader-box">
-          <div class="spinner"></div>
-          <div style="font-weight:700; color: var(--neon);">Forging your application...</div>
-          <div class="muted-note" style="margin-top:4px;">Writing responsive mobile UI, styling, and interactive logic</div>
-        </div>
-      </div>
-
-      <!-- Inline Live Mobile Preview Card -->
-      <div id="miniPreviewCard" class="card mini-preview-card">
-        <div class="card-header">
-          <div class="card-title">📱 <span id="miniPreviewTitle">Generated App</span></div>
-          <div class="preview-actions">
-            <button id="miniMobileBtn" class="btn btn-sm active-mode" onclick="setPreviewDevice('mobile')">📱 Mobile</button>
-            <button id="miniDesktopBtn" class="btn btn-sm" onclick="setPreviewDevice('desktop')">🖥️ Desktop</button>
-            <button class="btn btn-sm btn-primary" onclick="openFullscreenPreview()">⛶ Full-Screen</button>
-            <button class="btn btn-sm" onclick="downloadCurrentApp()">⬇️ Download App (.HTML)</button>
-            <button class="btn btn-sm" onclick="copyCurrentCode()">📋 Copy Code</button>
-          </div>
-        </div>
-        <div class="mini-stage-wrap">
-          <div id="miniIframeWrap" class="mini-iframe-wrap mobile-mode">
-            <iframe id="miniIframe" class="preview-iframe" sandbox="allow-scripts allow-modals allow-forms"></iframe>
-          </div>
-        </div>
-      </div>
-
-    </section>
-
-    <!-- MY APPS TAB -->
-    <section id="tab-apps" class="tab-panel">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">📦 My Saved Apps</div>
-            <div class="muted-note">All generated apps are saved automatically in your browser's localStorage.</div>
-          </div>
-          <button class="btn btn-sm btn-primary" onclick="switchTab('builder')">+ New App</button>
-        </div>
-
-        <div id="appsListContainer"></div>
-      </div>
-    </section>
-
-    <!-- SETTINGS & REFERRALS TAB -->
-    <section id="tab-settings" class="tab-panel">
-
-      <!-- Refer & Earn Section -->
-      <div class="card">
-        <div class="refer-card">
-          <span class="refer-badge">🎁 REFER &amp; EARN REWARDS</span>
-          <h3 style="font-size:1.2rem; margin-bottom:6px;">Invite 15 Friends &amp; Unlock +5 Free Builds</h3>
-          <p class="card-sub" style="margin-bottom:10px;">
-            Share your unique ForgeAI referral link below. When <strong>15 friends install and join</strong> using your link, you automatically unlock <strong>+5 extra Free Builds</strong>!
-          </p>
-
-          <div class="refer-code-box">
-            <div>
-              <div class="muted-note">Your Unique Referral Code &amp; Link</div>
-              <div class="refer-code-value" id="settingsRefCode">FORGE-LOADING</div>
-              <div class="muted-note" id="settingsRefLink" style="word-break:break-all; margin-top:2px;"></div>
-            </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn btn-sm" onclick="copyReferralLink()">📋 Copy Link</button>
-              <button class="btn btn-sm btn-whatsapp" onclick="shareOnWhatsApp()">💬 Share on WhatsApp</button>
-            </div>
-          </div>
-
-          <div class="progress-wrap">
-            <div class="progress-labels">
-              <span id="settingsRefProgressText"><strong>0/15 Referrals completed</strong></span>
-              <span id="settingsRefRewardBadge" class="muted-note">Reward: +5 Free Builds</span>
-            </div>
-            <div class="progress-bar">
-              <div id="settingsRefProgressBar" class="progress-fill"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Gemini API Key Settings -->
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">🔑 Gemini API Configuration</div>
-        </div>
-        <p class="card-sub">
-          Your API key is stored locally in your browser (<code>localStorage</code>) and sent directly to Google's Gemini API.
-        </p>
-
-        <label class="muted-note" style="display:block; margin-bottom:6px;">Gemini API Key</label>
-        <div class="input-row" style="margin-bottom:14px;">
-          <input id="apiKeyInput" type="password" class="input" placeholder="AIzaSy..." />
-          <button class="btn" onclick="toggleApiKeyVisibility()">👁️ Show</button>
-          <button class="btn btn-primary" onclick="saveApiKey()">💾 Save Key</button>
-        </div>
-
-        <label class="muted-note" style="display:block; margin-bottom:6px;">Gemini Model</label>
-        <div class="input-row">
-          <select id="modelSelect" class="select" onchange="saveModelSelection()" style="max-width:340px;">
-            <option value="gemini-3.8-flash">gemini-3.8-flash (Recommended)</option>
-            <option value="gemini-3.6-flash">gemini-3.6-flash</option>
-            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fastest)</option>
-            <option value="gemini-2.5-flash">gemini-2.5-flash (Legacy)</option>
-          </select>
-        </div>
-      </div>
-
-    </section>
-
-  </main>
-
-  <!-- Full-Screen Interactive Live Preview Overlay -->
-  <div id="previewOverlay" class="preview-overlay">
-    <div class="preview-toolbar">
-      <div class="preview-title-wrap">
-        <span style="color:var(--neon); font-weight:800;">⚡ ForgeAI Live</span>
-        <span id="overlayAppTitle" class="preview-title">App Preview</span>
-      </div>
-      <div class="preview-actions">
-        <button id="overlayMobileBtn" class="btn btn-sm active-mode" onclick="setPreviewDevice('mobile')">📱 Mobile</button>
-        <button id="overlayDesktopBtn" class="btn btn-sm" onclick="setPreviewDevice('desktop')">🖥️ Desktop</button>
-        <button id="toggleCodeBtn" class="btn btn-sm" onclick="toggleCodeView()">&lt;/&gt; View Code</button>
-        <button class="btn btn-sm" onclick="copyCurrentCode()">📋 Copy Code</button>
-        <button class="btn btn-sm btn-primary" onclick="downloadCurrentApp()">⬇️ Download App (.HTML)</button>
-        <button class="btn btn-sm" onclick="closeFullscreenPreview()">✕ Minimize</button>
-      </div>
-    </div>
-    <div class="preview-body">
-      <div id="overlayStage" class="preview-stage mobile-mode">
-        <iframe id="fullscreenIframe" class="preview-iframe" sandbox="allow-scripts allow-modals allow-forms"></iframe>
-      </div>
-      <pre id="codeViewer" class="code-viewer"></pre>
-    </div>
-  </div>
-
-  <!-- Refer & Earn / 0/2 Builds Modal -->
-  <div id="referModal" class="modal-backdrop">
-    <div class="modal">
-      <button class="modal-close" onclick="closeReferModal()">✕</button>
-
-      <div class="hero-badge">🎁 REFER &amp; EARN FREE BUILDS</div>
-      <h2 id="referModalHeading" style="font-size:1.35rem; margin-bottom:6px;">Unlock +5 Extra Free Builds</h2>
-      <p class="card-sub" id="referModalSub" style="margin-bottom:14px;">
-        Share ForgeAI with 15 friends. Once 15 friends install and join with your link, +5 Free Builds unlock automatically!
-      </p>
-
-      <div class="refer-card">
-        <div class="muted-note">Your Unique Referral Code &amp; Link</div>
-        <div class="refer-code-box" style="margin:10px 0;">
-          <div>
-            <div class="refer-code-value" id="modalRefCode">FORGE-CODE</div>
-            <div class="muted-note" id="modalRefLink" style="word-break:break-all; margin-top:2px;"></div>
-          </div>
-        </div>
-
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
-          <button class="btn btn-sm" onclick="copyReferralLink()">📋 Copy Referral Link</button>
-          <button class="btn btn-sm btn-whatsapp" onclick="shareOnWhatsApp()">💬 Share on WhatsApp</button>
-        </div>
-
-        <div class="progress-wrap" style="margin:6px 0 0;">
-          <div class="progress-labels">
-            <span id="modalRefProgressText"><strong>0/15 Referrals completed</strong></span>
-            <span id="modalRefRewardBadge" class="muted-note">Reward: +5 Free Builds</span>
-          </div>
-          <div class="progress-bar">
-            <div id="modalRefProgressBar" class="progress-fill"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Notifications -->
-  <div id="toastContainer" class="toast-container"></div>
-
-  <script>
-    const STORAGE_KEYS = {
-      STATE: 'forgeai_user_state_v3',
-      APPS: 'forgeai_saved_apps_v2',
-      API_KEY: 'forgeai_gemini_api_key',
-      MODEL: 'forgeai_gemini_model'
+    // ---------- Safe Storage Helpers ----------
+    const storage = {
+      get(key, fallback = "") {
+        try {
+          const v = localStorage.getItem(key);
+          return v !== null ? v : fallback;
+        } catch {
+          return fallback;
+        }
+      },
+      set(key, val) {
+        try {
+          localStorage.setItem(key, val);
+        } catch {}
+      }
     };
 
-    let currentPreviewApp = null;
-    let showingCode = false;
-    let previewDevice = 'mobile'; // Default to Live Mobile Preview
+    // ---------- Lightweight Inline SVG Icons ----------
+    const SvgIcon = ({ name, className = "w-4 h-4" }) => {
+      const paths = {
+        sparkles: <><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></>,
+        wand: <><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/></>,
+        grid: <><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></>,
+        folder: <><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></>,
+        settings: <><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></>,
+        crown: <><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></>,
+        play: <><polygon points="6 3 20 12 6 21 6 3"/></>,
+        download: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></>,
+        share: <><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></>,
+        trash: <><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></>,
+        phone: <><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></>,
+        close: <><path d="M18 6 6 18"/><path d="m6 6 12 12"/></>,
+        code: <><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></>,
+        eye: <><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></>,
+        save: <><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></>,
+        qr: <><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></>,
+        upload: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></>,
+        gift: <><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></>,
+        check: <><path d="M20 6 9 17l-5-5"/></>,
+        key: <><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></>,
+        globe: <><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></>,
+        bot: <><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></>,
+        receipt: <><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></>,
+        grad: <><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></>,
+        gamepad: <><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></>,
+        store: <><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/></>
+      };
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+          {paths[name] || null}
+        </svg>
+      );
+    };
 
-    /* =========================================================
-       STATE MANAGEMENT (2/2 FREE BUILDS + 15 REFERRALS = +5)
-       ========================================================= */
-    function generateReferralCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let code = 'FORGE-';
-      for (let i = 0; i < 6; i++) {
-        code += chars.charAt(Math.floor(Math.random() * chars.length));
+    // ---------- Localization ----------
+    const TRANSLATIONS = {
+      en: {
+        freeBuilds: "Free Builds",
+        proUnlimited: "Pro Unlimited",
+        navCreate: "Create",
+        navTemplates: "Templates",
+        navMyApps: "My Apps",
+        navSettings: "Settings",
+        heroTitle: "Build Working Apps & Games in 60s",
+        heroSub: "Describe any app, billing tool, quiz, or 2D game. Runs offline on any phone.",
+        promptPlaceholder: "e.g. Build a gym membership & diet tracker app with dark neon UI and localStorage...",
+        generateBtn: "Generate App with AI",
+        generating: "Forging your app...",
+        quickPrompts: "Try Quick Ideas",
+        oneClickTemplates: "1-Click Templates",
+        seeAll: "See All",
+        launchInstant: "Launch Instant",
+        templatesTitle: "Viral 1-Click Templates",
+        templatesSub: "Ready-made working apps. Launch, customize, or download offline for free.",
+        myAppsTitle: "My Apps Library",
+        myAppsEmpty: "No saved apps yet. Create one with AI or launch & save a 1-Click Template!",
+        openFree: "Open (Free)",
+        downloadHtml: "Download .HTML",
+        convertApk: "Convert to APK",
+        settingsTitle: "Owner & App Settings",
+        apiKeyLabel: "Google AI Studio Gemini API Key",
+        apiKeyHint: "Required for custom AI generation. Stored locally on your device.",
+        modelLabel: "Gemini Model",
+        upiIdLabel: "Your UPI ID (for Pro Upgrades)",
+        proPriceLabel: "Pro Price (₹)",
+        upiQrUpload: "Upload Custom UPI QR Image",
+        languageLabel: "App Language",
+        saveSettings: "Save Settings",
+        settingsSaved: "Settings saved locally!",
+        proTitle: "Unlock Unlimited ForgeAI Pro",
+        proSub: "Upgrade once via UPI or invite friends for +5 free builds!",
+        optUpi: "Option A: Instant UPI Payment",
+        payViaUpi: "Pay via UPI App",
+        utrPlaceholder: "Enter 12-Digit UTR Number",
+        uploadScreenshot: "Or Upload Payment Screenshot",
+        verifyUnlock: "Verify & Unlock Pro Unlimited",
+        optRefer: "Option B: Refer & Earn (+5 Builds)",
+        yourRefCode: "Your Referral Code",
+        inviteWhatsapp: "1-Tap WhatsApp Invite",
+        enterFriendCode: "Enter Friend's Referral Code",
+        applyCode: "Claim +5 Builds"
+      },
+      hi: {
+        freeBuilds: "मुफ्त बिल्ड्स",
+        proUnlimited: "प्रो अनलिमिटेड",
+        navCreate: "बनाएं",
+        navTemplates: "टेम्पलेट्स",
+        navMyApps: "मेरे ऐप्स",
+        navSettings: "सेटिंग्स",
+        heroTitle: "60 सेकंड में अपना ऐप और गेम बनाएं",
+        heroSub: "कोई भी बिलिंग ऐप, क्विज़, वेबसाइट या 2D गेम लिखें। बिना इंटरनेट के फोन पर चलता है।",
+        promptPlaceholder: "उदाहरण: एक किराना दुकान बिलिंग और उधार हिसाब ऐप बनाएं...",
+        generateBtn: "AI से ऐप बनाएं",
+        generating: "आपका ऐप तैयार हो रहा है...",
+        quickPrompts: "तुरंत आइडिया चुनें",
+        oneClickTemplates: "1-क्लिक टेम्पलेट्स",
+        seeAll: "सभी देखें",
+        launchInstant: "तुरंत चलाएं",
+        templatesTitle: "वायरल 1-क्लिक टेम्पलेट्स",
+        templatesSub: "तैयार वर्किंग ऐप्स। फ्री में चलाएं, एडिट करें या डाउनलोड करें।",
+        myAppsTitle: "मेरे ऐप्स की लाइब्रेरी",
+        myAppsEmpty: "अभी कोई ऐप सेव नहीं है। AI से नया ऐप बनाएं या टेम्पलेट सेव करें!",
+        openFree: "खोलें (मुफ्त)",
+        downloadHtml: ".HTML डाउनलोड",
+        convertApk: "Android APK बनाएं",
+        settingsTitle: "सेटिंग्स और ओनर कंट्रोल",
+        apiKeyLabel: "Google AI Studio Gemini API Key",
+        apiKeyHint: "नए AI ऐप्स बनाने के लिए जरूरी। सिर्फ आपके फोन में सुरक्षित रहता है।",
+        modelLabel: "Gemini मॉडल",
+        upiIdLabel: "आपकी UPI ID (पेमेंट के लिए)",
+        proPriceLabel: "कीमत (₹)",
+        upiQrUpload: "अपना UPI QR इमेज अपलोड करें",
+        languageLabel: "भाषा चुनें (Language)",
+        saveSettings: "सेटिंग्स सेव करें",
+        settingsSaved: "सेटिंग्स सेव हो गईं!",
+        proTitle: "ForgeAI Pro अनलिमिटेड अनलॉक करें",
+        proSub: "UPI से तुरंत अनलिमिटेड अनलॉक करें या दोस्तों को रेफर करके +5 बिल्ड्स पाएं!",
+        optUpi: "विकल्प A: तुरंत UPI पेमेंट",
+        payViaUpi: "UPI ऐप से पेमेंट करें",
+        utrPlaceholder: "12-अंकों का UTR नंबर दर्ज करें",
+        uploadScreenshot: "या पेमेंट स्क्रीनशॉट अपलोड करें",
+        verifyUnlock: "वेरीफाई करें और Pro अनलॉक करें",
+        optRefer: "विकल्प B: रेफर करें (+5 बिल्ड्स)",
+        yourRefCode: "आपका रेफरल कोड",
+        inviteWhatsapp: "WhatsApp पर इनवाइट करें",
+        enterFriendCode: "दोस्त का रेफरल कोड डालें",
+        applyCode: "+5 बिल्ड्स पाएं"
       }
+    };
+
+    // ---------- Viral Badge & AI Builder ----------
+    const WATERMARK_BADGE = `
+<div id="forgeai-viral-badge" style="position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:99999;background:rgba(6,14,12,0.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(16,185,129,0.38);color:#a7f3d0;padding:6px 14px;border-radius:9999px;font-family:system-ui,-apple-system,sans-serif;font-size:11px;font-weight:600;letter-spacing:0.01em;box-shadow:0 8px 24px rgba(0,0,0,0.45);white-space:nowrap;pointer-events:auto;">
+  ⚡ Built in 60s with <span style="color:#34d399;font-weight:800;">ForgeAI</span> — Create yours free
+</div>`;
+
+    function injectWatermark(rawHtml) {
+      if (!rawHtml) return "";
+      if (rawHtml.includes("forgeai-viral-badge")) return rawHtml;
+      let html = rawHtml.trim()
+        .replace(/^```html\s*/i, "")
+        .replace(/^```\s*/i, "")
+        .replace(/```$/i, "")
+        .trim();
+      if (!/<html/i.test(html)) {
+        html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head><body>${html}</body></html>`;
+      }
+      if (/<\/body>/i.test(html)) {
+        return html.replace(/<\/body>/i, `${WATERMARK_BADGE}\n</body>`);
+      }
+      return `${html}\n${WATERMARK_BADGE}`;
+    }
+
+    async function generateAppWithGemini({ prompt, apiKey, model }) {
+      if (!apiKey || !apiKey.trim()) throw new Error("NO_API_KEY");
+
+      const systemPrompt = `You are ForgeAI, an expert mobile-first web app, SaaS tool, and HTML5 game generator.
+Output ONLY a complete, self-contained, single-file HTML5 document (<!DOCTYPE html>...) with embedded <style> and <script>.
+Rules:
+1. Mobile-first responsive design, modern UI, touch-friendly controls, zero broken external dependencies.
+2. All buttons, forms, persistence (localStorage), and game loops MUST work offline.
+3. Add bottom padding (padding-bottom: 58px) on body so content never collides with a small floating footer badge.
+4. Return ONLY raw HTML code. Do NOT include markdown backticks or explanations.`;
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: "user", parts: [{ text: `Build this app: ${prompt}` }] }],
+          generationConfig: { temperature: 0.7, maxOutputTokens: 8192 }
+        })
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.error?.message || `Gemini API Error (${res.status})`);
+      }
+
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+      if (!text) throw new Error("Empty response from Gemini API.");
+      return injectWatermark(text);
+    }
+
+    function downloadStandaloneHtml(title, html) {
+      const safeName = (title || "forgeai-app").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const blob = new Blob([injectWatermark(html)], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${safeName || "forgeai-app"}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function shareOnWhatsApp(title) {
+      const msg = `🚀 I just built "${title}" in 60 seconds using ForgeAI! Try creating your own apps, games & billing tools for free offline!`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+    }
+
+    // ---------- 5 Working 1-Click Templates ----------
+    // Note: Using '<' + '/script>' avoids prematurely closing the outer HTML <script> tag.
+    const CLOSE_SCRIPT = "<" + "/script>";
+    const CLOSE_BODY = "<" + "/body>";
+    const CLOSE_HTML = "<" + "/html>";
+
+    const TEMPLATES = [
+      {
+        id: "ai-workforce-bot",
+        title: "AI Customer Support & Sales Employee",
+        category: "AI Workforce",
+        badge: "24/7 Sales Bot",
+        gradient: "from-emerald-500/20 to-teal-500/10",
+        icon: "bot",
+        description: "Global AI Workforce bot with smart instant replies, product cards, lead capture & WhatsApp handoff.",
+        html: injectWatermark(`<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>NovaAI — 24/7 Sales & Support Employee</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#07110e;color:#ecfdf5;min-height:100vh;display:flex;flex-direction:column;padding-bottom:60px}
+header{padding:14px 16px;background:rgba(16,185,129,0.1);border-bottom:1px solid rgba(16,185,129,0.22);display:flex;align-items:center;justify-content:space-between}
+.agent{display:flex;align-items:center;gap:10px}
+.avatar{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#10b981,#059669);display:grid;place-items:center;font-weight:800;color:#022c22}
+.tabs{display:flex;gap:8px;padding:10px 16px;background:#0a1612;border-bottom:1px solid rgba(255,255,255,0.06)}
+.tab{flex:1;padding:8px;border-radius:10px;border:1px solid rgba(16,185,129,0.2);background:transparent;color:#a7f3d0;font-weight:600;font-size:12px;cursor:pointer}
+.tab.active{background:#10b981;color:#022c22;border-color:#10b981}
+.panel{display:none;flex:1;flex-direction:column;padding:14px 16px;gap:12px}
+.panel.active{display:flex}
+.chat-box{flex:1;min-height:290px;max-height:52vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:82%;padding:10px 13px;border-radius:14px;font-size:13.5px;line-height:1.45}
+.bot{align-self:flex-start;background:#10221c;border:1px solid rgba(16,185,129,0.22)}
+.user{align-self:flex-end;background:#10b981;color:#022c22;font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:6px 10px;border-radius:999px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);color:#6ee7b7;font-size:11.5px;cursor:pointer}
+.input-row{display:flex;gap:8px}
+input{flex:1;padding:11px 12px;border-radius:12px;border:1px solid rgba(16,185,129,0.25);background:#0c1b16;color:#fff;font-size:14px;outline:none}
+.btn{padding:11px 16px;border-radius:12px;border:none;background:#10b981;color:#022c22;font-weight:700;cursor:pointer}
+.card{background:#0d1c17;border:1px solid rgba(16,185,129,0.2);border-radius:14px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lead-item{background:#0d1c17;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:10px;font-size:12.5px}
+</style></head><body>
+<header>
+  <div class="agent"><div class="avatar">AI</div><div><div style="font-weight:700;font-size:15px">Aarav — AI Sales Employee</div><div style="font-size:11px;color:#34d399">● Online 24/7 • Replies in &lt;1s</div></div></div>
+  <button class="chip" onclick="switchTab('leads')">Leads (<span id="leadCount">0</span>)</button>
+</header>
+<div class="tabs">
+  <button class="tab active" id="t-chat" onclick="switchTab('chat')">💬 AI Chat</button>
+  <button class="tab" id="t-catalog" onclick="switchTab('catalog')">🛍️ Plans</button>
+  <button class="tab" id="t-leads" onclick="switchTab('leads')">📋 Book Demo</button>
+</div>
+<div class="panel active" id="p-chat">
+  <div class="chat-box" id="chatBox"></div>
+  <div class="chips">
+    <button class="chip" onclick="quickAsk('What are your pricing plans?')">💰 Pricing</button>
+    <button class="chip" onclick="quickAsk('How fast is onboarding?')">⚡ Onboarding</button>
+    <button class="chip" onclick="quickAsk('Can I get a discount?')">🎁 Discount</button>
+    <button class="chip" onclick="quickAsk('Talk to human support')">📞 Human</button>
+  </div>
+  <div class="input-row"><input id="chatInput" placeholder="Ask about pricing, features, or demo..." onkeydown="if(event.key==='Enter')sendMsg()"><button class="btn" onclick="sendMsg()">Send</button></div>
+</div>
+<div class="panel" id="p-catalog">
+  <div class="card"><div><b>Starter AI Agent</b><div style="font-size:12px;color:#94a3b8">WhatsApp + Web • 1,000 chats/mo</div></div><button class="btn" onclick="orderPlan('Starter AI Agent - ₹999/mo')">₹999</button></div>
+  <div class="card"><div><b>Growth Sales Workforce</b><div style="font-size:12px;color:#94a3b8">CRM Sync + Hindi/English + Unlimited</div></div><button class="btn" onclick="orderPlan('Growth Sales Workforce - ₹2,499/mo')">₹2,499</button></div>
+  <div class="card"><div><b>Enterprise Bot</b><div style="font-size:12px;color:#94a3b8">Dedicated Server + Custom APIs</div></div><button class="btn" onclick="orderPlan('Enterprise Bot - ₹7,999/mo')">₹7,999</button></div>
+</div>
+<div class="panel" id="p-leads">
+  <input id="leadName" placeholder="Customer Name">
+  <input id="leadPhone" placeholder="WhatsApp Number (+91...)">
+  <input id="leadNeed" placeholder="Requirement (e.g. Support Bot)">
+  <button class="btn" onclick="saveLead()">Save Lead & Book Demo</button>
+  <div id="leadList" style="display:flex;flex-direction:column;gap:8px;margin-top:6px"></div>
+</div>
+<script>
+var chatBox=document.getElementById('chatBox'),leads=JSON.parse(localStorage.getItem('forge_ai_leads')||'[]');
+function addMsg(t,w){var d=document.createElement('div');d.className='msg '+w;d.textContent=t;chatBox.appendChild(d);chatBox.scrollTop=chatBox.scrollHeight;}
+addMsg('Namaste! 👋 I am Aarav, your 24/7 AI Sales & Support Employee. How can I help grow your business today?','bot');
+function getReply(q){var s=q.toLowerCase();if(s.indexOf('price')>-1||s.indexOf('plan')>-1)return 'Starter AI Agent is ₹999/mo and Growth Workforce is ₹2,499/mo with Hindi + English support. Want a free demo?';if(s.indexOf('discount')>-1)return '🎉 Use code LAUNCH20 today for 20% off your first 3 months!';if(s.indexOf('fast')>-1||s.indexOf('onboard')>-1)return 'Setup takes under 5 minutes! Upload your FAQs and your AI employee starts closing leads 24/7.';if(s.indexOf('human')>-1)return 'Drop your WhatsApp number in Book Demo and our specialist will call you in 10 minutes.';return 'Got it! Noted "'+q+'". Tap Plans above or Book Demo to get started!';}
+function sendMsg(){var i=document.getElementById('chatInput'),v=i.value.trim();if(!v)return;addMsg(v,'user');i.value='';setTimeout(function(){addMsg(getReply(v),'bot');},300);}
+function quickAsk(t){document.getElementById('chatInput').value=t;sendMsg();}
+function switchTab(n){['chat','catalog','leads'].forEach(function(id){document.getElementById('p-'+id).classList.toggle('active',id===n);document.getElementById('t-'+id).classList.toggle('active',id===n);});}
+function orderPlan(p){switchTab('leads');document.getElementById('leadNeed').value=p;}
+function renderLeads(){document.getElementById('leadCount').textContent=leads.length;var b=document.getElementById('leadList');b.innerHTML='';leads.forEach(function(l){var d=document.createElement('div');d.className='lead-item';d.innerHTML='<b>'+l.name+'</b> • '+l.phone+'<br><span style="color:#6ee7b7">'+l.need+'</span>';b.appendChild(d);});}
+function saveLead(){var n=document.getElementById('leadName').value.trim(),p=document.getElementById('leadPhone').value.trim(),nd=document.getElementById('leadNeed').value.trim()||'Demo';if(!n||!p){alert('Enter name and phone');return;}leads.unshift({name:n,phone:p,need:nd});localStorage.setItem('forge_ai_leads',JSON.stringify(leads));document.getElementById('leadName').value='';document.getElementById('leadPhone').value='';document.getElementById('leadNeed').value='';renderLeads();alert('Lead saved offline!');}
+renderLeads();
+${CLOSE_SCRIPT}${CLOSE_BODY}${CLOSE_HTML}`)
+      },
+      {
+        id: "dukaan-billing-hisab",
+        title: "Dukaan Billing & Hisab App",
+        category: "Business & GST",
+        badge: "GST + PDF",
+        gradient: "from-amber-500/20 to-emerald-500/10",
+        icon: "receipt",
+        description: "Create GST invoices, track customer Udhar/Hisab offline, and print or save PDF receipts in 1 tap.",
+        html: injectWatermark(`<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Dukaan Bill & Hisab Pro</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#080f0d;color:#f1f5f9;padding:14px;padding-bottom:70px}
+h1{font-size:18px;color:#34d399;margin-bottom:4px}.sub{font-size:12px;color:#94a3b8;margin-bottom:14px}
+.card{background:#0e1a16;border:1px solid rgba(16,185,129,0.22);border-radius:14px;padding:12px;margin-bottom:12px}
+.row{display:flex;gap:8px;margin-bottom:8px}
+input,select{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:#07100d;color:#fff;font-size:13px}
+button{padding:10px 14px;border-radius:10px;border:none;font-weight:700;cursor:pointer;font-size:13px}
+.btn-primary{background:#10b981;color:#022c22;width:100%}
+.btn-outline{background:rgba(16,185,129,0.12);color:#6ee7b7;border:1px solid rgba(16,185,129,0.3)}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+th,td{padding:7px 4px;border-bottom:1px solid rgba(255,255,255,0.08);text-align:left}
+.total-box{display:flex;justify-content:space-between;font-size:16px;font-weight:800;color:#34d399;margin-top:10px;padding-top:8px;border-top:1px dashed rgba(255,255,255,0.2)}
+.hisab-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:12.5px}
+.badge-paid{background:#065f46;color:#6ee7b7;padding:3px 8px;border-radius:999px;font-size:11px}
+.badge-udhar{background:#7f1d1d;color:#fca5a5;padding:3px 8px;border-radius:999px;font-size:11px}
+@media print{body{background:#fff;color:#000;padding:10px}.no-print,#forgeai-viral-badge{display:none!important}.card{border:1px solid #ccc;background:#fff;color:#000}th,td{border-bottom:1px solid #ddd;color:#000}.total-box{color:#000}}
+</style></head><body>
+<div class="no-print"><h1>🧾 Dukaan Billing & Hisab</h1><div class="sub">Offline GST Invoice + Customer Khata</div></div>
+<div class="card">
+  <div class="row"><input id="shopName" value="Sharma Kirana Store" oninput="renderBill()"><select id="gstRate" onchange="renderBill()" style="max-width:110px"><option value="0">GST 0%</option><option value="5">GST 5%</option><option value="12">GST 12%</option><option value="18" selected>GST 18%</option></select></div>
+  <div class="row"><input id="custName" placeholder="Customer Name" oninput="renderBill()"><input id="custPhone" placeholder="Phone (Optional)"></div>
+</div>
+<div class="card no-print">
+  <div style="font-weight:700;font-size:13px;margin-bottom:8px">+ Add Item to Bill</div>
+  <div class="row"><input id="itemName" placeholder="Item Name (e.g. Basmati Rice 5kg)"></div>
+  <div class="row"><input id="itemQty" type="number" value="1" min="1" placeholder="Qty"><input id="itemRate" type="number" placeholder="Price (₹)"><button class="btn-outline" onclick="addItem()">Add</button></div>
+</div>
+<div class="card">
+  <div style="display:flex;justify-content:space-between"><div><b id="invShop">Sharma Kirana Store</b><div style="font-size:11px;color:#94a3b8" id="invMeta">Tax Invoice</div></div><div style="font-size:11px;color:#94a3b8" id="invDate"></div></div>
+  <table><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amt</th><th class="no-print"></th></tr></thead><tbody id="billRows"></tbody></table>
+  <div style="font-size:12px;margin-top:8px;display:flex;justify-content:space-between;color:#94a3b8"><span>Subtotal: ₹<span id="subAmt">0.00</span></span><span>GST (<span id="gstPct">18</span>%): ₹<span id="gstAmt">0.00</span></span></div>
+  <div class="total-box"><span>Grand Total</span><span>₹<span id="grandAmt">0.00</span></span></div>
+  <div class="row no-print" style="margin-top:12px"><button class="btn-primary" onclick="saveBill('PAID')">Save Paid + Print PDF</button><button class="btn-outline" onclick="saveBill('UDHAR')">Save Udhar</button></div>
+</div>
+<div class="card no-print"><div style="font-weight:700;font-size:13px;margin-bottom:6px">📒 Recent Hisab / Khata</div><div id="hisabList"></div></div>
+<script>
+var items=[{name:'Aashirvaad Atta 10kg',qty:1,rate:420}],ledger=JSON.parse(localStorage.getItem('dukaan_hisab_v1')||'[]');
+document.getElementById('invDate').textContent=new Date().toLocaleDateString('en-IN');
+function addItem(){var n=document.getElementById('itemName').value.trim(),q=parseFloat(document.getElementById('itemQty').value)||1,r=parseFloat(document.getElementById('itemRate').value)||0;if(!n||r<=0){alert('Enter valid item and price');return;}items.push({name:n,qty:q,rate:r});document.getElementById('itemName').value='';document.getElementById('itemRate').value='';renderBill();}
+function removeItem(i){items.splice(i,1);renderBill();}
+function renderBill(){document.getElementById('invShop').textContent=document.getElementById('shopName').value||'My Dukaan';var c=document.getElementById('custName').value.trim();document.getElementById('invMeta').textContent=c?('Customer: '+c):'Walk-in Tax Invoice';var tb=document.getElementById('billRows');tb.innerHTML='';var sub=0;items.forEach(function(it,i){var a=it.qty*it.rate;sub+=a;var tr=document.createElement('tr');tr.innerHTML='<td>'+it.name+'</td><td>'+it.qty+'</td><td>₹'+it.rate+'</td><td>₹'+a.toFixed(2)+'</td><td class="no-print"><button style="background:none;color:#f87171;padding:2px 6px" onclick="removeItem('+i+')">✕</button></td>';tb.appendChild(tr);});var p=parseFloat(document.getElementById('gstRate').value)||0,g=sub*(p/100);document.getElementById('subAmt').textContent=sub.toFixed(2);document.getElementById('gstPct').textContent=p;document.getElementById('gstAmt').textContent=g.toFixed(2);document.getElementById('grandAmt').textContent=(sub+g).toFixed(2);}
+function saveBill(st){if(!items.length){alert('Add at least 1 item');return;}var tot=document.getElementById('grandAmt').textContent,c=document.getElementById('custName').value.trim()||'Cash Customer';ledger.unshift({cust:c,total:tot,status:st,date:new Date().toLocaleTimeString('en-IN')});localStorage.setItem('dukaan_hisab_v1',JSON.stringify(ledger.slice(0,25)));renderHisab();if(st==='PAID')window.print();else alert('Saved ₹'+tot+' Udhar for '+c);}
+function togglePaid(i){ledger[i].status=ledger[i].status==='UDHAR'?'PAID':'UDHAR';localStorage.setItem('dukaan_hisab_v1',JSON.stringify(ledger));renderHisab();}
+function renderHisab(){var b=document.getElementById('hisabList');if(!ledger.length){b.innerHTML='<div style="font-size:12px;color:#64748b">No bills saved yet.</div>';return;}b.innerHTML='';ledger.forEach(function(h,i){var d=document.createElement('div');d.className='hisab-item';var cls=h.status==='PAID'?'badge-paid':'badge-udhar';d.innerHTML='<div><b>'+h.cust+'</b><div style="font-size:11px;color:#94a3b8">₹'+h.total+' • '+h.date+'</div></div><button class="'+cls+'" onclick="togglePaid('+i+')">'+h.status+'</button>';b.appendChild(d);});}
+renderBill();renderHisab();
+${CLOSE_SCRIPT}${CLOSE_BODY}${CLOSE_HTML}`)
+      },
+      {
+        id: "studymate-exam-quiz",
+        title: "Board & Competitive Exam Quiz/Notes",
+        category: "EdTech • StudyMate",
+        badge: "Quiz + Notes",
+        gradient: "from-cyan-500/20 to-emerald-500/10",
+        icon: "grad",
+        description: "StudyMate-style timed MCQ test engine with instant explanations, score tracking, and revision flashcards.",
+        html: injectWatermark(`<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>StudyMate — Board & Competitive Prep</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#070d12;color:#f8fafc;padding:16px;padding-bottom:70px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.pill{background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);color:#6ee7b7;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:#0d1720;color:#cbd5e1;font-weight:700;cursor:pointer}
+.tab.active{background:#10b981;color:#022c22;border-color:#10b981}
+.card{background:#0e1922;border:1px solid rgba(16,185,129,0.2);border-radius:16px;padding:16px;margin-bottom:12px}
+.opt{width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.12);background:#091219;color:#f1f5f9;margin-top:8px;cursor:pointer;font-size:14px;font-weight:500}
+.opt.correct{background:rgba(16,185,129,0.22);border-color:#10b981;color:#6ee7b7}
+.opt.wrong{background:rgba(239,68,68,0.2);border-color:#ef4444;color:#fca5a5}
+.exp{margin-top:12px;padding:10px;border-radius:10px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.25);font-size:12.5px;color:#bae6fd;display:none}
+.next-btn{margin-top:12px;width:100%;padding:12px;border-radius:12px;border:none;background:#10b981;color:#022c22;font-weight:800;cursor:pointer;display:none}
+.note-card{background:#0e1922;border-left:4px solid #10b981;border-radius:12px;padding:13px;margin-bottom:10px}
+</style></head><body>
+<div class="top"><div><h2 style="font-size:18px;color:#34d399">📚 StudyMate Pro</h2><div style="font-size:11.5px;color:#94a3b8">Class 12 • NEET • JEE • SSC Prep</div></div><div class="pill">Score: <span id="scoreVal">0</span>/<span id="totalVal">5</span></div></div>
+<div class="tabs"><button class="tab active" id="t-quiz" onclick="showTab('quiz')">⏱️ Mock Quiz</button><button class="tab" id="t-notes" onclick="showTab('notes')">📝 Revision Notes</button></div>
+<div id="quizView"><div class="card"><div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;margin-bottom:8px"><span id="qSubj"></span><span>⏱️ <span id="timer">30</span>s</span></div><div id="qText" style="font-size:15.5px;font-weight:700;line-height:1.45"></div><div id="opts"></div><div class="exp" id="expBox"></div><button class="next-btn" id="nextBtn" onclick="nextQ()">Next Question →</button></div></div>
+<div id="notesView" style="display:none">
+  <div class="note-card"><b>⚡ Ohm's Law & Power</b><p style="font-size:13px;color:#cbd5e1;margin-top:4px">V = I × R | Power P = V × I = I²R = V²/R. SI unit of Resistance is Ohm (Ω).</p></div>
+  <div class="note-card"><b>🧬 Cell Powerhouse (NEET)</b><p style="font-size:13px;color:#cbd5e1;margin-top:4px">Mitochondria generate ATP via oxidative phosphorylation and have circular DNA & 70S ribosomes.</p></div>
+  <div class="note-card"><b>🇮🇳 Constitutional Articles</b><p style="font-size:13px;color:#cbd5e1;margin-top:4px">Article 17 abolishes Untouchability. Article 21A guarantees Right to Education.</p></div>
+</div>
+<script>
+var qs=[
+  {subj:"Physics • JEE/Boards",q:"What is the SI unit of Electric Flux?",opts:["Weber","Tesla","N·m²/C","Joule/Coulomb"],ans:2,exp:"Electric flux Φ = E·A, giving N·m²/C."},
+  {subj:"Biology • NEET",q:"Which organelle synthesizes proteins?",opts:["Lysosome","Ribosome","Golgi Body","Vacuole"],ans:1,exp:"Ribosomes translate mRNA into proteins."},
+  {subj:"Chemistry • Boards",q:"What is the pH of pure water at 25°C?",opts:["0","5.5","7","14"],ans:2,exp:"Pure water at 25°C is neutral with pH = 7."},
+  {subj:"Math • Competitive",q:"If sin(θ) = 1/2 (acute), what is cos(θ)?",opts:["√3 / 2","1 / √2","1 / 2","0"],ans:0,exp:"sin(30°) = 1/2, so cos(30°) = √3/2."},
+  {subj:"GK • UPSC/SSC",q:"Which article abolishes Untouchability?",opts:["Article 14","Article 17","Article 19","Article 21"],ans:1,exp:"Article 17 under Right to Equality abolishes untouchability."}
+];
+var idx=0,score=0,answered=false,timeLeft=30,tid=null;
+document.getElementById('totalVal').textContent=qs.length;
+function startTimer(){clearInterval(tid);timeLeft=30;document.getElementById('timer').textContent=30;tid=setInterval(function(){timeLeft--;document.getElementById('timer').textContent=timeLeft;if(timeLeft<=0){clearInterval(tid);reveal(-1);}},1000);}
+function loadQ(){answered=false;var c=qs[idx];document.getElementById('qSubj').textContent=(idx+1)+'/'+qs.length+' • '+c.subj;document.getElementById('qText').textContent=c.q;document.getElementById('expBox').style.display='none';document.getElementById('nextBtn').style.display='none';var bx=document.getElementById('opts');bx.innerHTML='';c.opts.forEach(function(o,i){var b=document.createElement('button');b.className='opt';b.textContent=String.fromCharCode(65+i)+'. '+o;b.onclick=function(){reveal(i);};bx.appendChild(b);});startTimer();}
+function reveal(ch){if(answered)return;answered=true;clearInterval(tid);var c=qs[idx];document.querySelectorAll('.opt').forEach(function(b,i){if(i===c.ans)b.classList.add('correct');else if(i===ch)b.classList.add('wrong');});if(ch===c.ans){score++;document.getElementById('scoreVal').textContent=score;}var e=document.getElementById('expBox');e.textContent='💡 '+c.exp;e.style.display='block';var nb=document.getElementById('nextBtn');nb.textContent=idx===qs.length-1?'Finish & Restart ↻':'Next Question →';nb.style.display='block';}
+function nextQ(){idx++;if(idx>=qs.length){alert('Quiz Complete! Score: '+score+'/'+qs.length);idx=0;score=0;document.getElementById('scoreVal').textContent='0';}loadQ();}
+function showTab(t){document.getElementById('quizView').style.display=t==='quiz'?'block':'none';document.getElementById('notesView').style.display=t==='notes'?'block':'none';document.getElementById('t-quiz').classList.toggle('active',t==='quiz');document.getElementById('t-notes').classList.toggle('active',t==='notes');}
+loadQ();
+${CLOSE_SCRIPT}${CLOSE_BODY}${CLOSE_HTML}`)
+      },
+      {
+        id: "arcade-space-shooter",
+        title: "2D Arcade Game (Neon Space Shooter)",
+        category: "2D Arcade Game",
+        badge: "Touch + 60 FPS",
+        gradient: "from-violet-500/20 to-emerald-500/10",
+        icon: "gamepad",
+        description: "Fast 60 FPS HTML5 Canvas arcade shooter with touch drag, auto-fire, sound FX, and offline high score.",
+        html: injectWatermark(`<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>Neon Starfighter — 2D Arcade</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#030712;color:#fff;font-family:system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;touch-action:none}
+canvas{background:radial-gradient(circle at top,#0b1f1a,#030712);border:1px solid rgba(16,185,129,0.3);border-radius:14px;max-width:100%;max-height:84vh}
+.hud{position:fixed;top:12px;left:16px;right:16px;display:flex;justify-content:space-between;font-weight:800;font-size:14px;color:#6ee7b7;pointer-events:none}
+#overlay{position:fixed;inset:0;background:rgba(3,7,18,0.82);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px}
+.start-btn{padding:14px 28px;border-radius:999px;border:none;background:#10b981;color:#022c22;font-weight:900;font-size:16px;cursor:pointer}
+</style></head><body>
+<div class="hud"><div>SCORE: <span id="sc">0</span></div><div>BEST: <span id="hi">0</span></div></div>
+<canvas id="c" width="380" height="580"></canvas>
+<div id="overlay"><div style="font-size:34px">🚀</div><h1 style="font-size:24px;color:#34d399">NEON STARFIGHTER</h1><p style="font-size:13px;color:#cbd5e1;max-width:260px">Drag screen (or Arrow keys) to dodge & blast enemy drones!</p><div id="finalMsg" style="color:#fbbf24;font-weight:700"></div><button class="start-btn" onclick="startGame()">PLAY NOW</button></div>
+<script>
+var canvas=document.getElementById('c'),ctx=canvas.getContext('2d'),hi=parseInt(localStorage.getItem('neon_hi')||'0',10);
+document.getElementById('hi').textContent=hi;
+var player,bullets,enemies,particles,stars=[],score,running=false,frame=0,ac=null;
+for(var i=0;i<50;i++)stars.push({x:Math.random()*380,y:Math.random()*580,s:Math.random()*2+1});
+function beep(f,d){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=0.04;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}}
+function startGame(){player={x:190,y:500};bullets=[];enemies=[];particles=[];score=0;frame=0;document.getElementById('sc').textContent='0';document.getElementById('overlay').style.display='none';running=true;loop();}
+function moveX(cx){var r=canvas.getBoundingClientRect();if(player)player.x=Math.max(20,Math.min(360,((cx-r.left)/r.width)*380));}
+canvas.addEventListener('touchmove',function(e){e.preventDefault();moveX(e.touches[0].clientX);},{passive:false});
+canvas.addEventListener('mousemove',function(e){if(running)moveX(e.clientX);});
+var keys={};window.addEventListener('keydown',function(e){keys[e.key]=true;});window.addEventListener('keyup',function(e){keys[e.key]=false;});
+function loop(){
+  if(!running)return;frame++;ctx.clearRect(0,0,380,580);
+  if(keys['ArrowLeft'])player.x=Math.max(20,player.x-6);
+  if(keys['ArrowRight'])player.x=Math.min(360,player.x+6);
+  ctx.fillStyle='rgba(255,255,255,0.45)';
+  stars.forEach(function(st){st.y+=st.s;if(st.y>580){st.y=0;st.x=Math.random()*380;}ctx.fillRect(st.x,st.y,st.s,st.s);});
+  if(frame%11===0){bullets.push({x:player.x,y:player.y-18});beep(680,0.03);}
+  if(frame%Math.max(18,40-Math.floor(score/15))===0)enemies.push({x:24+Math.random()*332,y:-20,r:15,spd:2.2+Math.min(4,score/40)});
+  ctx.fillStyle='#34d399';
+  for(var bi=bullets.length-1;bi>=0;bi--){bullets[bi].y-=9;ctx.fillRect(bullets[bi].x-2,bullets[bi].y,4,12);if(bullets[bi].y<-20)bullets.splice(bi,1);}
+  ctx.fillStyle='#10b981';ctx.beginPath();ctx.moveTo(player.x,player.y-18);ctx.lineTo(player.x-16,player.y+14);ctx.lineTo(player.x+16,player.y+14);ctx.closePath();ctx.fill();
+  for(var ei=enemies.length-1;ei>=0;ei--){
+    var en=enemies[ei];en.y+=en.spd;ctx.fillStyle='#f43f5e';ctx.beginPath();ctx.arc(en.x,en.y,en.r,0,Math.PI*2);ctx.fill();
+    if(Math.hypot(en.x-player.x,en.y-player.y)<en.r+14){running=false;beep(140,0.25);if(score>hi){hi=score;localStorage.setItem('neon_hi',hi);document.getElementById('hi').textContent=hi;}document.getElementById('finalMsg').textContent='Game Over! Score: '+score;document.getElementById('overlay').style.display='flex';return;}
+    for(var b2=bullets.length-1;b2>=0;b2--){var bl=bullets[b2];if(Math.hypot(en.x-bl.x,en.y-bl.y)<en.r+5){for(var p=0;p<6;p++)particles.push({x:en.x,y:en.y,vx:(Math.random()-0.5)*5,vy:(Math.random()-0.5)*5,life:16});enemies.splice(ei,1);bullets.splice(b2,1);score+=10;document.getElementById('sc').textContent=score;beep(320,0.05);break;}}
+    if(en&&en.y>600)enemies.splice(ei,1);
+  }
+  ctx.fillStyle='#fbbf24';
+  for(var pi=particles.length-1;pi>=0;pi--){var pt=particles[pi];pt.x+=pt.vx;pt.y+=pt.vy;pt.life--;ctx.fillRect(pt.x,pt.y,3,3);if(pt.life<=0)particles.splice(pi,1);}
+  requestAnimationFrame(loop);
+}
+${CLOSE_SCRIPT}${CLOSE_BODY}${CLOSE_HTML}`)
+      },
+      {
+        id: "link-in-bio-store",
+        title: "Business Website & Link-in-Bio Store",
+        category: "E-Commerce • Bio",
+        badge: "WhatsApp Cart",
+        gradient: "from-emerald-500/20 to-lime-500/10",
+        icon: "store",
+        description: "Creator & D2C storefront with Link-in-Bio links, shopping cart, and 1-tap WhatsApp order checkout.",
+        html: injectWatermark(`<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Aura Studio — Link-in-Bio Store</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#060c0a;color:#f8fafc;padding:18px;padding-bottom:95px;max-width:480px;margin:0 auto}
+.hero{text-align:center;padding:16px 10px}
+.logo{width:74px;height:74px;border-radius:24px;margin:0 auto 10px;background:linear-gradient(135deg,#10b981,#047857);display:grid;place-items:center;font-size:30px}
+.links{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.link-btn{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:14px;background:#0e1b16;border:1px solid rgba(16,185,129,0.25);color:#ecfdf5;text-decoration:none;font-weight:600;font-size:13.5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prod{background:#0d1915;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.emoji{height:68px;border-radius:10px;background:rgba(16,185,129,0.1);display:grid;place-items:center;font-size:30px}
+.add-btn{width:100%;padding:8px;border-radius:10px;border:none;background:#10b981;color:#022c22;font-weight:800;cursor:pointer;font-size:12.5px}
+.cart-bar{position:fixed;bottom:46px;left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:452px;background:#059669;color:#022c22;padding:12px 16px;border-radius:14px;display:none;justify-content:space-between;align-items:center;font-weight:800;cursor:pointer}
+</style></head><body>
+<div class="hero"><div class="logo">🌿</div><h1 style="font-size:20px">Aura Organic Studio ✓</h1><p style="font-size:12.5px;color:#94a3b8;margin-top:4px">Handcrafted Skincare • Pan-India Delivery • UPI Accepted</p></div>
+<div class="links">
+  <a class="link-btn" href="#shop"><span>🔥 Best Sellers & Festive Offers</span><span>→</span></a>
+  <a class="link-btn" href="https://wa.me/" target="_blank"><span>💬 Chat on WhatsApp for Bulk Orders</span><span>→</span></a>
+</div>
+<h2 id="shop" style="font-size:15px;margin-bottom:10px;color:#6ee7b7">Featured Products</h2>
+<div class="grid" id="grid"></div>
+<div class="cart-bar" id="cartBar" onclick="checkoutWhatsapp()"><span>🛒 <span id="cartCnt">0</span> Items • ₹<span id="cartTot">0</span></span><span>Order on WhatsApp →</span></div>
+<script>
+var products=[{id:1,name:"Saffron Glow Serum",price:599,icon:"✨"},{id:2,name:"Matcha Clay Mask",price:449,icon:"🍵"},{id:3,name:"Rosewater Mist",price:299,icon:"🌹"},{id:4,name:"Complete Glow Combo",price:1199,icon:"🎁"}],cart=[];
+var grid=document.getElementById('grid');
+products.forEach(function(p){var d=document.createElement('div');d.className='prod';d.innerHTML='<div class="emoji">'+p.icon+'</div><div><div style="font-weight:700;font-size:13px">'+p.name+'</div><div style="color:#34d399;font-weight:800;font-size:14px;margin-top:2px">₹'+p.price+'</div></div><button class="add-btn" onclick="addCart('+p.id+')">+ Add to Cart</button>';grid.appendChild(d);});
+function addCart(id){var item=products.find(function(x){return x.id===id;});cart.push(item);var tot=cart.reduce(function(a,b){return a+b.price;},0);document.getElementById('cartCnt').textContent=cart.length;document.getElementById('cartTot').textContent=tot;document.getElementById('cartBar').style.display='flex';}
+function checkoutWhatsapp(){var s=cart.map(function(c){return '- '+c.name+' (₹'+c.price+')';}).join('%0A'),t=document.getElementById('cartTot').textContent;window.open('https://wa.me/?text=Hello!%20Order:%0A'+s+'%0A*Total:%20₹'+t+'*','_blank');}
+${CLOSE_SCRIPT}${CLOSE_BODY}${CLOSE_HTML}`)
+      }
+    ];
+
+    const QUICK_PROMPTS = [
+      "Kirana Store Billing & GST Invoice App",
+      "Gym Workout & Protein Calorie Tracker",
+      "NEET / Class 12 Biology Flashcard Quiz",
+      "2D Flappy Neon Arcade Game with High Score"
+    ];
+
+    function getInitialRefCode() {
+      const ex = storage.get("forgeai_ref_code");
+      if (ex) return ex;
+      const code = "FORGE" + Math.random().toString(36).substring(2, 6).toUpperCase();
+      storage.set("forgeai_ref_code", code);
       return code;
     }
 
-    function getDefaultState() {
-      return {
-        buildsRemaining: 2,
-        buildsTotal: 2,
-        referralCode: generateReferralCode(),
-        referredBy: null,
-        referralsCompleted: 0,
-        referralRewardClaimed: false
+    // ---------- Compact Refer & Earn Card ----------
+    function ReferEarnCard({ referralCode, paidReferrals, referralRewardClaimed }) {
+      const progress = Math.min(paidReferrals, 15);
+      const pct = Math.round((progress / 15) * 100);
+      const handleShare = () => {
+        const shareUrl = `${window.location.href.split("?")[0]}?ref=${encodeURIComponent(referralCode)}`;
+        const text = `⚡ Build working apps, billing tools & 2D games in 60s with ForgeAI! Install & join with my code *${referralCode}*: ${shareUrl}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
       };
-    }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.STATE);
-        if (!raw) {
-          const fresh = getDefaultState();
-          localStorage.setItem(STORAGE_KEYS.STATE, JSON.stringify(fresh));
-          return fresh;
-        }
-        const parsed = JSON.parse(raw);
-        return { ...getDefaultState(), ...parsed };
-      } catch (e) {
-        return getDefaultState();
-      }
-    }
-
-    let appState = loadState();
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEYS.STATE, JSON.stringify(appState));
-      checkReferralMilestone();
-      renderAllUI();
-    }
-
-    function checkReferralMilestone() {
-      if (appState.referralsCompleted >= 15 && !appState.referralRewardClaimed) {
-        appState.referralRewardClaimed = true;
-        appState.buildsRemaining += 5;
-        appState.buildsTotal += 5;
-        localStorage.setItem(STORAGE_KEYS.STATE, JSON.stringify(appState));
-        showToast('🎉 15/15 Referrals completed! +5 Free Builds added automatically!');
-      }
-    }
-
-    function captureIncomingReferral() {
-      const params = new URLSearchParams(window.location.search);
-      const ref = params.get('ref');
-      if (ref && ref.trim().toUpperCase() !== appState.referralCode && !appState.referredBy) {
-        appState.referredBy = ref.trim().toUpperCase();
-        saveState();
-      }
-    }
-
-    function getReferralLink() {
-      const base = window.location.href.split('?')[0];
-      return `${base}?ref=${encodeURIComponent(appState.referralCode)}`;
-    }
-
-    /* =========================================================
-       APPS LOCAL STORAGE
-       ========================================================= */
-    function loadSavedApps() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.APPS);
-        return raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveAppToStorage(appObj) {
-      const apps = loadSavedApps();
-      apps.unshift(appObj);
-      localStorage.setItem(STORAGE_KEYS.APPS, JSON.stringify(apps));
-      renderSavedApps();
-    }
-
-    function deleteSavedApp(id) {
-      const apps = loadSavedApps().filter(a => a.id !== id);
-      localStorage.setItem(STORAGE_KEYS.APPS, JSON.stringify(apps));
-      renderSavedApps();
-      showToast('App removed from My Apps.');
-    }
-
-    /* =========================================================
-       UI RENDERING
-       ========================================================= */
-    function renderAllUI() {
-      // Top badge: starts at 2/2 Free Builds
-      const badge = document.getElementById('topBuildsBadge');
-      const badgeText = document.getElementById('topBuildsText');
-      badgeText.textContent = `${appState.buildsRemaining}/${appState.buildsTotal} Free Builds`;
-      badge.classList.toggle('empty', appState.buildsRemaining <= 0);
-
-      // 0/2 Free Builds banner
-      const zeroBanner = document.getElementById('zeroBuildsBanner');
-      zeroBanner.style.display = appState.buildsRemaining <= 0 ? 'block' : 'none';
-
-      // API Key warning
-      const apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY) || '';
-      document.getElementById('apiKeyWarning').style.display = apiKey ? 'none' : 'flex';
-
-      // Referral displays (Settings + Modal)
-      const refLink = getReferralLink();
-      const completed = Math.min(appState.referralsCompleted, 15);
-      const pct = Math.round((completed / 15) * 100);
-      const progressLabel = `${completed}/15 Referrals completed`;
-
-      document.getElementById('settingsRefCode').textContent = appState.referralCode;
-      document.getElementById('settingsRefLink').textContent = refLink;
-      document.getElementById('settingsRefProgressText').innerHTML = `<strong>${progressLabel}</strong>`;
-      document.getElementById('settingsRefProgressBar').style.width = `${pct}%`;
-
-      document.getElementById('modalRefCode').textContent = appState.referralCode;
-      document.getElementById('modalRefLink').textContent = refLink;
-      document.getElementById('modalRefProgressText').innerHTML = `<strong>${progressLabel}</strong>`;
-      document.getElementById('modalRefProgressBar').style.width = `${pct}%`;
-
-      if (appState.referralRewardClaimed) {
-        document.getElementById('settingsRefRewardBadge').textContent = '✅ +5 Free Builds Unlocked!';
-        document.getElementById('settingsRefRewardBadge').style.color = 'var(--neon)';
-        document.getElementById('modalRefRewardBadge').textContent = '✅ +5 Free Builds Unlocked!';
-        document.getElementById('modalRefRewardBadge').style.color = 'var(--neon)';
-      }
-
-      renderSavedApps();
-    }
-
-    function renderSavedApps() {
-      const apps = loadSavedApps();
-      document.getElementById('appsCountBadge').textContent = apps.length;
-      const container = document.getElementById('appsListContainer');
-
-      if (!apps.length) {
-        container.innerHTML = `
-          <div class="empty-state">
-            <div style="font-size:2.2rem; margin-bottom:8px;">🛠️</div>
-            <div style="font-weight:700; color:var(--text-main); margin-bottom:4px;">No apps built yet</div>
-            <p class="muted-note">Go to the Builder tab, describe an app or game, and click Forge App Now!</p>
+      return (
+        <div className="glass-card rounded-2xl p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-xs font-extrabold text-emerald-300 uppercase">
+              <SvgIcon name="gift" className="w-4 h-4" />
+              <span>Refer & Earn (+5 Free Builds)</span>
+            </div>
+            <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-bold text-emerald-300">
+              {referralRewardClaimed ? "✅ +5 Builds Unlocked" : "15 Paid = +5 Builds"}
+            </span>
           </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = `<div class="apps-grid">${apps.map(app => `
-        <div class="app-item">
-          <div>
-            <h4>${escapeHtml(app.name)}</h4>
-            <p>${escapeHtml(app.prompt)}</p>
-            <div class="app-meta">Created: ${new Date(app.createdAt).toLocaleString()}</div>
+          <p className="text-[11px] text-slate-300 leading-relaxed">
+            Invite friends with your code. When 15 invited friends install and complete a payment, you automatically unlock <b className="text-emerald-300">+5 Free Builds</b>!
+          </p>
+          <div className="flex items-center justify-between gap-2 bg-black/40 px-3 py-2 rounded-xl border border-white/10">
+            <div className="text-xs truncate">
+              <span className="text-slate-400">Your Code: </span>
+              <b className="text-emerald-300">{referralCode}</b>
+            </div>
+            <button onClick={handleShare} className="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold flex items-center gap-1 shrink-0">
+              <SvgIcon name="share" className="w-3 h-3" />
+              <span>WhatsApp Share</span>
+            </button>
           </div>
-          <div class="app-item-actions">
-            <button class="btn btn-sm btn-primary" onclick="openSavedApp('${app.id}')">📱 Live Preview</button>
-            <button class="btn btn-sm" onclick="downloadAppById('${app.id}')">⬇️ .HTML</button>
-            <button class="btn btn-sm" onclick="copyCodeById('${app.id}')">📋 Copy</button>
-            <button class="btn btn-sm btn-danger" onclick="deleteSavedApp('${app.id}')">🗑️</button>
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="text-slate-300 font-semibold">{progress}/15 Paid Referrals completed</span>
+              <span className="text-emerald-400 font-bold">{pct}%</span>
+            </div>
+            <div className="w-full h-2 rounded-full bg-black/50 border border-white/10 overflow-hidden">
+              <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300" style={{ width: `${pct}%` }} />
+            </div>
           </div>
         </div>
-      `).join('')}</div>`;
+      );
     }
 
-    /* =========================================================
-       NAVIGATION & TEMPLATES
-       ========================================================= */
-    function switchTab(tabName) {
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tabName);
+    // ---------- Modals ----------
+    function ApkGuideModal({ open, onClose }) {
+      if (!open) return null;
+      const steps = [
+        { title: "1. Download Standalone .HTML", desc: "Tap 'Download .HTML' on any generated app or template. It works 100% offline with CSS, JS, and localStorage." },
+        { title: "2. Option A — Quick Phone APK (No Coding)", desc: "Rename the downloaded file to index.html and wrap it into an Android .apk using PWABuilder, WebIntoApp, or Website 2 APK Builder." },
+        { title: "3. Option B — Capacitor + GitHub Actions", desc: "Place index.html in your web folder and run Capacitor Android sync or GitHub Actions to compile a debug/release .apk." }
+      ];
+      return (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-3">
+          <div className="glass-card w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-emerald-300 font-bold">
+                <SvgIcon name="phone" className="w-5 h-5" />
+                <span>Convert App to Android APK</span>
+              </div>
+              <button onClick={onClose} className="p-1.5 rounded-lg bg-white/5 text-slate-300"><SvgIcon name="close" /></button>
+            </div>
+            <div className="space-y-3">
+              {steps.map((s, i) => (
+                <div key={i} className="p-3 rounded-xl bg-white/5 border border-white/10">
+                  <div className="text-sm font-bold text-white">{s.title}</div>
+                  <p className="text-xs text-slate-300 mt-1 leading-relaxed">{s.desc}</p>
+                </div>
+              ))}
+            </div>
+            <button onClick={onClose} className="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm">Got It</button>
+          </div>
+        </div>
+      );
+    }
+
+    function ProModal({ open, onClose, t, upiId, upiQrImage, proPrice, referralCode, paidReferrals, referralRewardClaimed, onUnlockPro, onClaimReferral }) {
+      const [utr, setUtr] = useState("");
+      const [ssName, setSsName] = useState("");
+      const [friendCode, setFriendCode] = useState("");
+      const [msg, setMsg] = useState("");
+      if (!open) return null;
+
+      const upiLink = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=ForgeAI&am=${encodeURIComponent(proPrice)}&cu=INR&tn=ForgeAI_Pro`;
+
+      const handleVerify = () => {
+        if (/^\d{12}$/.test(utr.trim()) || ssName) {
+          onUnlockPro();
+          setUtr(""); setSsName(""); setMsg("");
+          onClose();
+        } else {
+          setMsg("Enter a valid 12-digit UTR number OR upload a payment screenshot.");
+        }
+      };
+
+      const handleInvite = () => {
+        const text = `⚡ Build working apps, billing tools & 2D games in 60s with ForgeAI! Use my referral code *${referralCode}* for +5 Free Builds!`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+      };
+
+      return (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-3 overflow-y-auto">
+          <div className="glass-card w-full max-w-md rounded-2xl p-5 space-y-4 my-auto shadow-2xl">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2 text-amber-300 font-extrabold text-base">
+                  <SvgIcon name="crown" className="w-5 h-5" />
+                  <span>{t.proTitle}</span>
+                </div>
+                <p className="text-xs text-slate-300 mt-1">{t.proSub}</p>
+              </div>
+              <button onClick={onClose} className="p-1.5 rounded-lg bg-white/5 text-slate-300"><SvgIcon name="close" /></button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-extrabold text-emerald-300 uppercase">{t.optUpi}</span>
+                <span className="px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-xs font-black">₹{proPrice} Lifetime</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="w-24 h-24 rounded-xl bg-white p-1.5 shrink-0 flex items-center justify-center overflow-hidden">
+                  {upiQrImage ? (
+                    <img src={upiQrImage} alt="UPI QR" className="w-full h-full object-contain" />
+                  ) : (
+                    <div className="text-slate-900 flex flex-col items-center">
+                      <SvgIcon name="qr" className="w-14 h-14" />
+                      <span className="text-[8px] font-bold">SCAN UPI</span>
+                    </div>
+                  )}
+                </div>
+                <div className="space-y-2 flex-1 min-w-0">
+                  <div className="text-[11px] text-slate-300 truncate">UPI ID: <b className="text-white">{upiId}</b></div>
+                  <a href={upiLink} className="block w-full text-center py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">
+                    {t.payViaUpi} (₹{proPrice})
+                  </a>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <input type="text" maxLength={12} value={utr} onChange={(e) => setUtr(e.target.value.replace(/\D/g, ""))} placeholder={t.utrPlaceholder} className="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-xs text-white placeholder-slate-400 outline-none focus:border-emerald-400" />
+                <label className="flex items-center justify-between px-3 py-2 rounded-xl bg-black/40 border border-dashed border-emerald-500/30 text-xs text-emerald-200 cursor-pointer">
+                  <span className="flex items-center gap-2 truncate"><SvgIcon name="upload" className="w-3.5 h-3.5 shrink-0" />{ssName || t.uploadScreenshot}</span>
+                  <input type="file" accept="image/*" onChange={(e) => setSsName(e.target.files?.[0]?.name || "")} className="hidden" />
+                </label>
+                <button onClick={handleVerify} className="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5">
+                  <SvgIcon name="check" className="w-4 h-4" />
+                  <span>{t.verifyUnlock}</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-2.5">
+              <div className="flex items-center justify-between gap-1.5">
+                <div className="flex items-center gap-1.5 text-xs font-extrabold text-emerald-300 uppercase">
+                  <SvgIcon name="gift" className="w-4 h-4" />
+                  <span>{t.optRefer}</span>
+                </div>
+                <span className="text-[10px] font-bold text-emerald-300">
+                  {referralRewardClaimed ? "✅ +5 Unlocked" : `${Math.min(paidReferrals, 15)}/15 Paid`}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 bg-black/40 px-3 py-2 rounded-xl border border-white/10">
+                <div className="text-xs"><span className="text-slate-400">{t.yourRefCode}: </span><b className="text-emerald-300">{referralCode}</b></div>
+                <button onClick={handleInvite} className="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold flex items-center gap-1">
+                  <SvgIcon name="share" className="w-3 h-3" /><span>{t.inviteWhatsapp}</span>
+                </button>
+              </div>
+              <div className="w-full h-1.5 rounded-full bg-black/50 overflow-hidden">
+                <div className="h-full bg-emerald-400 transition-all" style={{ width: `${Math.round((Math.min(paidReferrals, 15) / 15) * 100)}%` }} />
+              </div>
+              <div className="text-[10px] text-slate-400">
+                {Math.min(paidReferrals, 15)}/15 Paid Referrals completed (15 paid friends = +5 Free Builds)
+              </div>
+              <div className="flex gap-2">
+                <input type="text" value={friendCode} onChange={(e) => setFriendCode(e.target.value.toUpperCase())} placeholder={t.enterFriendCode} className="flex-1 px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-xs text-white placeholder-slate-400 outline-none focus:border-emerald-400" />
+                <button onClick={() => { const r = onClaimReferral(friendCode); setMsg(r.message); if (r.ok) setFriendCode(""); }} className="px-3 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs shrink-0">{t.applyCode}</button>
+              </div>
+            </div>
+            {msg && <p className="text-xs text-center text-amber-300 font-semibold">{msg}</p>}
+          </div>
+        </div>
+      );
+    }
+
+    function PreviewModal({ appItem, onClose, onSaveEdit, onOpenApkGuide, t }) {
+      const [mode, setMode] = useState("preview");
+      const [title, setTitle] = useState(appItem?.title || "");
+      const [html, setHtml] = useState(appItem?.html || "");
+
+      useEffect(() => {
+        if (appItem) {
+          setTitle(appItem.title || "");
+          setHtml(appItem.html || "");
+          setMode("preview");
+        }
+      }, [appItem]);
+
+      if (!appItem) return null;
+
+      const handleSave = () => {
+        onSaveEdit({ ...appItem, title: title.trim() || "Untitled App", html: injectWatermark(html) });
+        setMode("preview");
+      };
+
+      return (
+        <div className="fixed inset-0 z-40 bg-[#040807] flex flex-col">
+          <div className="glass-card border-x-0 border-t-0 px-3 py-2.5 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <button onClick={onClose} className="p-2 rounded-xl bg-white/5 text-slate-200"><SvgIcon name="close" /></button>
+              <input value={title} onChange={(e) => setTitle(e.target.value)} className="bg-transparent text-sm font-bold text-white outline-none truncate border-b border-transparent focus:border-emerald-400" />
+            </div>
+            <div className="flex items-center gap-1.5">
+              <button onClick={() => setMode(mode === "preview" ? "code" : "preview")} className="px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-slate-200 flex items-center gap-1">
+                <SvgIcon name={mode === "preview" ? "code" : "eye"} className="w-3.5 h-3.5" />
+                <span>{mode === "preview" ? "Code" : "Run"}</span>
+              </button>
+              <button onClick={handleSave} className="px-2.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold flex items-center gap-1">
+                <SvgIcon name="save" className="w-3.5 h-3.5" />
+                <span>Save</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="flex-1 overflow-hidden bg-black">
+            {mode === "preview" ? (
+              <iframe title={title} srcDoc={injectWatermark(html)} sandbox="allow-scripts allow-forms allow-modals allow-popups allow-same-origin" className="w-full h-full border-0 bg-white" />
+            ) : (
+              <textarea value={html} onChange={(e) => setHtml(e.target.value)} spellCheck={false} className="w-full h-full p-4 bg-[#07110e] text-emerald-200 font-mono text-xs outline-none resize-none" />
+            )}
+          </div>
+
+          <div className="glass-card border-x-0 border-b-0 px-3 py-2.5 grid grid-cols-3 gap-2 pb-[max(0.6rem,env(safe-area-inset-bottom))]">
+            <button onClick={() => downloadStandaloneHtml(title, html)} className="py-2 px-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5">
+              <SvgIcon name="download" className="w-3.5 h-3.5" /><span className="truncate">{t.downloadHtml}</span>
+            </button>
+            <button onClick={onOpenApkGuide} className="py-2 px-2 rounded-xl bg-white/10 border border-white/15 text-white font-bold text-xs flex items-center justify-center gap-1.5">
+              <SvgIcon name="phone" className="w-3.5 h-3.5 text-emerald-400" /><span className="truncate">{t.convertApk}</span>
+            </button>
+            <button onClick={() => shareOnWhatsApp(title)} className="py-2 px-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold text-xs flex items-center justify-center gap-1.5">
+              <SvgIcon name="share" className="w-3.5 h-3.5" /><span className="truncate">WhatsApp</span>
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    // ---------- Main App ----------
+    function App() {
+      const [activeTab, setActiveTab] = useState("create");
+      const [lang, setLang] = useState(() => storage.get("forgeai_lang", "en"));
+      const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
+
+      const [buildsLeft, setBuildsLeft] = useState(() => {
+        const s = storage.get("forgeai_builds_v2", "");
+        return s !== "" ? parseInt(s, 10) : 2;
       });
-      document.querySelectorAll('.tab-panel').forEach(panel => {
-        panel.classList.toggle('active', panel.id === `tab-${tabName}`);
+      const [isPro, setIsPro] = useState(() => storage.get("forgeai_is_pro") === "true");
+      const [referralCode] = useState(getInitialRefCode);
+      const [paidReferrals, setPaidReferrals] = useState(() => {
+        const p = storage.get("forgeai_paid_referrals", "");
+        return p !== "" ? parseInt(p, 10) : 0;
       });
-    }
+      const [referralRewardClaimed, setReferralRewardClaimed] = useState(() => storage.get("forgeai_ref_reward_claimed") === "true");
 
-    function useTemplate(text) {
-      document.getElementById('promptInput').value = text;
-      document.getElementById('promptInput').focus();
-    }
+      const [apiKey, setApiKey] = useState(() => storage.get("forgeai_api_key", ""));
+      const [geminiModel, setGeminiModel] = useState(() => storage.get("forgeai_model", "gemini-3.5-flash-lite"));
+      const [upiId, setUpiId] = useState(() => storage.get("forgeai_upi_id", "forgeai@upi"));
+      const [proPrice, setProPrice] = useState(() => storage.get("forgeai_pro_price", "199"));
+      const [upiQrImage, setUpiQrImage] = useState(() => storage.get("forgeai_upi_qr", ""));
+      const [settingsToast, setSettingsToast] = useState("");
 
-    /* =========================================================
-       GEMINI API SETTINGS
-       ========================================================= */
-    function initSettingsInputs() {
-      const savedKey = localStorage.getItem(STORAGE_KEYS.API_KEY) || '';
-      const savedModel = localStorage.getItem(STORAGE_KEYS.MODEL) || 'gemini-3.8-flash';
-      document.getElementById('apiKeyInput').value = savedKey;
-      document.getElementById('modelSelect').value = savedModel;
-    }
+      const [prompt, setPrompt] = useState("");
+      const [isBuilding, setIsBuilding] = useState(false);
+      const [buildError, setBuildError] = useState("");
+      const [savedApps, setSavedApps] = useState(() => {
+        try { return JSON.parse(storage.get("forgeai_my_apps", "[]")); } catch { return []; }
+      });
 
-    function toggleApiKeyVisibility() {
-      const input = document.getElementById('apiKeyInput');
-      input.type = input.type === 'password' ? 'text' : 'password';
-    }
+      const [previewApp, setPreviewApp] = useState(null);
+      const [showProModal, setShowProModal] = useState(false);
+      const [showApkGuide, setShowApkGuide] = useState(false);
 
-    function saveApiKey() {
-      const key = document.getElementById('apiKeyInput').value.trim();
-      if (!key) {
-        localStorage.removeItem(STORAGE_KEYS.API_KEY);
-        renderAllUI();
-        showToast('API Key cleared.', true);
-        return;
-      }
-      localStorage.setItem(STORAGE_KEYS.API_KEY, key);
-      renderAllUI();
-      showToast('✅ Gemini API Key saved securely!');
-    }
+      useEffect(() => {
+        const refParam = new URLSearchParams(window.location.search).get("ref");
+        if (refParam && refParam.trim().toUpperCase() !== referralCode && !storage.get("forgeai_referred_by")) {
+          storage.set("forgeai_referred_by", refParam.trim().toUpperCase());
+        }
+      }, [referralCode]);
+      useEffect(() => storage.set("forgeai_builds_v2", String(buildsLeft)), [buildsLeft]);
+      useEffect(() => storage.set("forgeai_paid_referrals", String(paidReferrals)), [paidReferrals]);
+      useEffect(() => {
+        if (paidReferrals >= 15 && !referralRewardClaimed) {
+          setReferralRewardClaimed(true);
+          storage.set("forgeai_ref_reward_claimed", "true");
+          setBuildsLeft((b) => b + 5);
+        }
+      }, [paidReferrals, referralRewardClaimed]);
+      useEffect(() => storage.set("forgeai_my_apps", JSON.stringify(savedApps)), [savedApps]);
+      useEffect(() => storage.set("forgeai_lang", lang), [lang]);
 
-    function saveModelSelection() {
-      const model = document.getElementById('modelSelect').value;
-      localStorage.setItem(STORAGE_KEYS.MODEL, model);
-      showToast(`Model set to ${model}`);
-    }
+      const recordPaidReferral = () => {
+        setPaidReferrals((prev) => prev + 1);
+      };
 
-    /* =========================================================
-       APP GENERATION (GEMINI API)
-       ========================================================= */
-    async function generateApp() {
-      // 1. Check free build limit
-      if (appState.buildsRemaining <= 0) {
-        openReferModal(true);
-        return;
-      }
+      const handleGenerate = async () => {
+        if (!prompt.trim()) return;
+        setBuildError("");
+        if (!isPro && buildsLeft <= 0) { setShowProModal(true); return; }
+        if (!apiKey.trim()) {
+          setBuildError("Please add your free Google AI Studio Gemini API Key in Settings first.");
+          setActiveTab("settings");
+          return;
+        }
+        setIsBuilding(true);
+        try {
+          const html = await generateAppWithGemini({ prompt: prompt.trim(), apiKey, model: geminiModel });
+          const newApp = {
+            id: "app_" + Date.now(),
+            title: prompt.trim().slice(0, 36),
+            prompt: prompt.trim(),
+            html,
+            createdAt: new Date().toLocaleDateString()
+          };
+          setSavedApps((prev) => [newApp, ...prev]);
+          if (!isPro) setBuildsLeft((b) => Math.max(0, b - 1));
+          setPreviewApp(newApp);
+        } catch (err) {
+          setBuildError(err.message || "Generation failed. Check your Gemini API Key.");
+        } finally {
+          setIsBuilding(false);
+        }
+      };
 
-      // 2. Check prompt
-      const prompt = document.getElementById('promptInput').value.trim();
-      if (!prompt) {
-        showToast('Please describe the app or game you want to build!', true);
-        return;
-      }
-
-      // 3. Check API key
-      const apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY) || '';
-      if (!apiKey) {
-        showToast('Please add your Gemini API Key in Settings first!', true);
-        switchTab('settings');
-        return;
-      }
-
-      const model = localStorage.getItem(STORAGE_KEYS.MODEL) || 'gemini-3.8-flash';
-      const generateBtn = document.getElementById('generateBtn');
-      const loaderBox = document.getElementById('loaderBox');
-
-      generateBtn.disabled = true;
-      loaderBox.classList.add('active');
-
-      const systemPrompt = `You are ForgeAI, an expert senior mobile-first web app and HTML5 game developer.
-Generate a COMPLETE, self-contained, single-file HTML5 application based on the user's prompt.
-Requirements:
-- Return ONLY valid HTML starting with <!DOCTYPE html> and ending with </html>.
-- Do NOT wrap in markdown code fences if possible, and do NOT include explanations outside HTML.
-- Put all CSS inside <style> and all JS inside <script>.
-- Design mobile-first (looks crisp at 390px mobile width AND scales smoothly on desktop), responsive, and immediately interactive.
-- Ensure zero external build tools or missing local files. Use standard Web APIs / Canvas / SVG / CSS.`;
-
-      try {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-        const response = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: {
-              temperature: 0.7
-            }
-          })
+      const launchTemplate = (tpl) => {
+        setPreviewApp({
+          id: "tpl_" + tpl.id + "_" + Date.now(),
+          title: tpl.title,
+          prompt: tpl.description,
+          html: tpl.html,
+          createdAt: new Date().toLocaleDateString()
         });
+      };
 
-        const data = await response.json();
+      const handleSaveEdit = (updated) => {
+        setSavedApps((prev) => {
+          const exists = prev.some((a) => a.id === updated.id);
+          return exists ? prev.map((a) => (a.id === updated.id ? updated : a)) : [updated, ...prev];
+        });
+        setPreviewApp(updated);
+      };
 
-        if (!response.ok) {
-          const msg = data?.error?.message || `API Error (${response.status})`;
-          throw new Error(msg);
-        }
+      const handleClaimReferral = (codeInput) => {
+        const clean = (codeInput || "").trim().toUpperCase();
+        let used = [];
+        try { used = JSON.parse(storage.get("forgeai_used_refs", "[]")); } catch {}
+        if (clean.length < 5) return { ok: false, message: "Enter a valid referral code (e.g. FORGE7X2A)." };
+        if (clean === referralCode) return { ok: false, message: "You cannot use your own referral code." };
+        if (used.includes(clean)) return { ok: false, message: "This referral code was already claimed." };
+        used.push(clean);
+        storage.set("forgeai_used_refs", JSON.stringify(used));
+        setBuildsLeft((b) => b + 5);
+        return { ok: true, message: "🎉 +5 Free Builds added!" };
+      };
 
-        const rawText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
-        const cleanHtml = extractHtmlCode(rawText);
-
-        if (!cleanHtml || !cleanHtml.toLowerCase().includes('<html')) {
-          throw new Error('Could not extract valid HTML app code. Please try refining your prompt.');
-        }
-
-        // Deduct 1 build credit only after successful generation
-        appState.buildsRemaining = Math.max(0, appState.buildsRemaining - 1);
-        saveState();
-
-        const titleMatch = cleanHtml.match(/<title>(.*?)<\/title>/i);
-        const appName = (titleMatch && titleMatch[1].trim())
-          ? titleMatch[1].trim().slice(0, 48)
-          : prompt.slice(0, 40) + (prompt.length > 40 ? '...' : '');
-
-        const newApp = {
-          id: 'app_' + Date.now(),
-          name: appName,
-          prompt,
-          code: cleanHtml,
-          createdAt: Date.now()
+      const handleQrUpload = (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          const url = String(r.result || "");
+          setUpiQrImage(url);
+          storage.set("forgeai_upi_qr", url);
         };
+        r.readAsDataURL(f);
+      };
 
-        saveAppToStorage(newApp);
-        loadPreviewApp(newApp, true);
-        showToast('⚡ App forged & saved to My Apps!');
-      } catch (err) {
-        console.error(err);
-        showToast('Generation failed: ' + err.message, true);
-      } finally {
-        generateBtn.disabled = false;
-        loaderBox.classList.remove('active');
-      }
+      const saveAllSettings = () => {
+        storage.set("forgeai_api_key", apiKey.trim());
+        storage.set("forgeai_model", geminiModel);
+        storage.set("forgeai_upi_id", upiId.trim() || "forgeai@upi");
+        storage.set("forgeai_pro_price", proPrice || "199");
+        setSettingsToast(t.settingsSaved);
+        setTimeout(() => setSettingsToast(""), 2500);
+      };
+
+      return (
+        <div className="min-h-screen bg-[#040807] text-slate-100 flex flex-col pb-24">
+          {/* Header */}
+          <header className="sticky top-0 z-30 glass-card border-x-0 border-t-0 px-4 py-3 flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/25 text-slate-950">
+                <SvgIcon name="sparkles" className="w-5 h-5" />
+              </div>
+              <div>
+                <h1 className="text-base font-extrabold tracking-tight text-white leading-none">
+                  Forge<span className="text-emerald-400">AI</span>
+                </h1>
+                <span className="text-[10px] text-emerald-300/80 font-medium">60s App Builder</span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button onClick={() => setShowProModal(true)} className="px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-bold flex items-center gap-1.5 active:scale-95 transition">
+                {isPro ? (
+                  <><SvgIcon name="crown" className="w-3.5 h-3.5 text-amber-300" /><span>⚡ {t.proUnlimited}</span></>
+                ) : (
+                  <><span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" /><span>{buildsLeft}/2 {t.freeBuilds}</span></>
+                )}
+              </button>
+              <button onClick={() => setActiveTab("settings")} aria-label="Settings" className="p-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 hover:text-emerald-300">
+                <SvgIcon name="settings" className="w-4 h-4" />
+              </button>
+            </div>
+          </header>
+
+          {/* Main Content */}
+          <main className="flex-1 w-full max-w-xl mx-auto px-4 pt-4 space-y-6">
+            {activeTab === "create" && (
+              <>
+                {!isPro && buildsLeft <= 0 && (
+                  <ReferEarnCard
+                    referralCode={referralCode}
+                    paidReferrals={paidReferrals}
+                    referralRewardClaimed={referralRewardClaimed}
+                  />
+                )}
+
+                <section className="glass-card rounded-2xl p-4 space-y-3.5 relative overflow-hidden">
+                  <div className="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-emerald-500/15 blur-2xl pointer-events-none" />
+                  <div>
+                    <h2 className="text-lg font-extrabold text-white leading-snug">{t.heroTitle}</h2>
+                    <p className="text-xs text-slate-300 mt-1">{t.heroSub}</p>
+                  </div>
+                  <textarea rows={4} value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder={t.promptPlaceholder} className="w-full p-3.5 rounded-xl bg-black/50 border border-emerald-500/25 text-sm text-white placeholder-slate-500 outline-none focus:border-emerald-400 resize-none" />
+                  {buildError && <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-200 text-xs">{buildError}</div>}
+                  <button onClick={handleGenerate} disabled={isBuilding || !prompt.trim()} className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-emerald-500 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 disabled:opacity-50">
+                    <SvgIcon name="wand" className={`w-4 h-4 ${isBuilding ? "animate-spin" : ""}`} />
+                    <span>{isBuilding ? t.generating : t.generateBtn}</span>
+                  </button>
+                  <div className="space-y-1.5 pt-1">
+                    <div className="text-[11px] font-semibold text-emerald-300/90">{t.quickPrompts}</div>
+                    <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                      {QUICK_PROMPTS.map((qp, idx) => (
+                        <button key={idx} onClick={() => setPrompt(qp)} className="shrink-0 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-[11px] text-slate-200 hover:border-emerald-400/50">{qp}</button>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+
+                <section className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-sm font-extrabold text-white flex items-center gap-1.5">
+                      <SvgIcon name="sparkles" className="w-4 h-4 text-emerald-400" />
+                      <span>{t.oneClickTemplates}</span>
+                    </h3>
+                    <button onClick={() => setActiveTab("templates")} className="text-xs font-bold text-emerald-400">{t.seeAll} →</button>
+                  </div>
+                  <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2">
+                    {TEMPLATES.map((tpl) => (
+                      <div key={tpl.id} onClick={() => launchTemplate(tpl)} className={`shrink-0 w-64 glass-card rounded-2xl p-3.5 bg-gradient-to-br ${tpl.gradient} cursor-pointer active:scale-[0.98] transition flex flex-col justify-between gap-3`}>
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300">
+                            <SvgIcon name={tpl.icon} className="w-5 h-5" />
+                          </div>
+                          <span className="px-2 py-0.5 rounded-full bg-black/40 border border-emerald-500/30 text-[10px] font-bold text-emerald-300">{tpl.badge}</span>
+                        </div>
+                        <div>
+                          <div className="text-sm font-extrabold text-white truncate">{tpl.title}</div>
+                          <p className="text-[11px] text-slate-300 mt-1 line-clamp-2">{tpl.description}</p>
+                        </div>
+                        <div className="text-xs font-bold text-emerald-300 flex items-center gap-1">
+                          <SvgIcon name="play" className="w-3.5 h-3.5" />
+                          <span>{t.launchInstant}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </>
+            )}
+
+            {activeTab === "templates" && (
+              <section className="space-y-3">
+                <div>
+                  <h2 className="text-lg font-extrabold text-white">{t.templatesTitle}</h2>
+                  <p className="text-xs text-slate-400">{t.templatesSub}</p>
+                </div>
+                {TEMPLATES.map((tpl) => (
+                  <div key={tpl.id} className="glass-card rounded-2xl p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-300 shrink-0">
+                          <SvgIcon name={tpl.icon} className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">{tpl.category}</span>
+                          <h3 className="text-sm font-extrabold text-white">{tpl.title}</h3>
+                        </div>
+                      </div>
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-bold shrink-0">{tpl.badge}</span>
+                    </div>
+                    <p className="text-xs text-slate-300">{tpl.description}</p>
+                    <div className="grid grid-cols-3 gap-2">
+                      <button onClick={() => launchTemplate(tpl)} className="py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1"><SvgIcon name="play" className="w-3.5 h-3.5" /><span>Launch</span></button>
+                      <button onClick={() => downloadStandaloneHtml(tpl.title, tpl.html)} className="py-2 rounded-xl bg-white/10 text-white font-bold text-xs flex items-center justify-center gap-1"><SvgIcon name="download" className="w-3.5 h-3.5" /><span>.HTML</span></button>
+                      <button onClick={() => shareOnWhatsApp(tpl.title)} className="py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-bold text-xs flex items-center justify-center gap-1"><SvgIcon name="share" className="w-3.5 h-3.5" /><span>Share</span></button>
+                    </div>
+                  </div>
+                ))}
+              </section>
+            )}
+
+            {activeTab === "myapps" && (
+              <section className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-extrabold text-white">{t.myAppsTitle}</h2>
+                  <button onClick={() => setShowApkGuide(true)} className="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold flex items-center gap-1.5">
+                    <SvgIcon name="phone" className="w-3.5 h-3.5" /><span>{t.convertApk}</span>
+                  </button>
+                </div>
+                {savedApps.length === 0 ? (
+                  <div className="glass-card rounded-2xl p-8 text-center space-y-3">
+                    <p className="text-xs text-slate-400">{t.myAppsEmpty}</p>
+                    <button onClick={() => setActiveTab("create")} className="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">+ {t.navCreate}</button>
+                  </div>
+                ) : (
+                  savedApps.map((item) => (
+                    <div key={item.id} className="glass-card rounded-2xl p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <h3 className="text-sm font-extrabold text-white">{item.title}</h3>
+                          <p className="text-[11px] text-slate-400 mt-0.5">Saved {item.createdAt} • Offline Ready</p>
+                        </div>
+                        <button onClick={() => setSavedApps((p) => p.filter((a) => a.id !== item.id))} className="p-1.5 rounded-lg bg-rose-500/10 text-rose-400"><SvgIcon name="trash" /></button>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2">
+                        <button onClick={() => setPreviewApp(item)} className="py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1"><SvgIcon name="play" className="w-3.5 h-3.5" /><span>{t.openFree}</span></button>
+                        <button onClick={() => downloadStandaloneHtml(item.title, item.html)} className="py-2 rounded-xl bg-white/10 text-white font-bold text-xs flex items-center justify-center gap-1"><SvgIcon name="download" className="w-3.5 h-3.5" /><span>.HTML</span></button>
+                        <button onClick={() => shareOnWhatsApp(item.title)} className="py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-bold text-xs flex items-center justify-center gap-1"><SvgIcon name="share" className="w-3.5 h-3.5" /><span>WhatsApp</span></button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </section>
+            )}
+
+            {activeTab === "settings" && (
+              <section className="space-y-4">
+                <h2 className="text-lg font-extrabold text-white">{t.settingsTitle}</h2>
+
+                <ReferEarnCard
+                  referralCode={referralCode}
+                  paidReferrals={paidReferrals}
+                  referralRewardClaimed={referralRewardClaimed}
+                />
+
+                <div className="glass-card rounded-2xl p-4 space-y-4">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-emerald-300 flex items-center gap-1.5"><SvgIcon name="globe" className="w-3.5 h-3.5" /><span>{t.languageLabel}</span></label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button onClick={() => setLang("en")} className={`py-2 rounded-xl text-xs font-bold border ${lang === "en" ? "bg-emerald-500 text-slate-950 border-emerald-500" : "bg-white/5 text-slate-300 border-white/10"}`}>English</button>
+                      <button onClick={() => setLang("hi")} className={`py-2 rounded-xl text-xs font-bold border ${lang === "hi" ? "bg-emerald-500 text-slate-950 border-emerald-500" : "bg-white/5 text-slate-300 border-white/10"}`}>हिन्दी (Hindi)</button>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-emerald-300 flex items-center gap-1.5"><SvgIcon name="key" className="w-3.5 h-3.5" /><span>{t.apiKeyLabel}</span></label>
+                    <input type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder="AIzaSy..." className="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-white/15 text-xs text-white outline-none focus:border-emerald-400" />
+                    <p className="text-[11px] text-slate-400">{t.apiKeyHint}</p>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-emerald-300">{t.modelLabel}</label>
+                    <select value={geminiModel} onChange={(e) => setGeminiModel(e.target.value)} className="w-full px-3 py-2.5 rounded-xl bg-black/70 border border-white/15 text-xs text-white outline-none focus:border-emerald-400">
+                      <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fast & Free Tier)</option>
+                      <option value="gemini-2.5-flash">gemini-2.5-flash (Auto-Balanced)</option>
+                      <option value="gemini-3.6-flash">gemini-3.6-flash (Latest High Quality)</option>
+                    </select>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2">
+                    <div className="col-span-2 space-y-1.5">
+                      <label className="text-xs font-bold text-emerald-300">{t.upiIdLabel}</label>
+                      <input type="text" value={upiId} onChange={(e) => setUpiId(e.target.value)} placeholder="yourname@okaxis" className="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-white/15 text-xs text-white outline-none focus:border-emerald-400" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-bold text-emerald-300">{t.proPriceLabel}</label>
+                      <input type="number" value={proPrice} onChange={(e) => setProPrice(e.target.value)} className="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-white/15 text-xs text-white outline-none focus:border-emerald-400" />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold text-emerald-300 block">{t.upiQrUpload}</label>
+                    <div className="flex items-center gap-3">
+                      {upiQrImage && <img src={upiQrImage} alt="UPI QR" className="w-14 h-14 rounded-xl bg-white p-1 object-contain" />}
+                      <label className="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white/5 border border-dashed border-emerald-500/35 text-xs text-emerald-200 cursor-pointer">
+                        <SvgIcon name="upload" className="w-4 h-4" />
+                        <span>{upiQrImage ? "Change QR Image" : "Upload QR PNG / JPG"}</span>
+                        <input type="file" accept="image/*" onChange={handleQrUpload} className="hidden" />
+                      </label>
+                    </div>
+                  </div>
+
+                  <button onClick={saveAllSettings} className="w-full py-3 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm">{t.saveSettings}</button>
+                  {settingsToast && <div className="flex items-center justify-center gap-1.5 text-xs text-emerald-300 font-bold"><SvgIcon name="check" /><span>{settingsToast}</span></div>}
+                </div>
+              </section>
+            )}
+          </main>
+
+          {/* Bottom Navigation */}
+          <nav className="fixed bottom-0 inset-x-0 z-30 glass-card border-x-0 border-b-0 px-2 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+            <div className="max-w-xl mx-auto grid grid-cols-4 gap-1">
+              {[
+                { id: "create", label: t.navCreate, icon: "wand" },
+                { id: "templates", label: t.navTemplates, icon: "grid" },
+                { id: "myapps", label: t.navMyApps, icon: "folder", badge: savedApps.length },
+                { id: "settings", label: t.navSettings, icon: "settings" }
+              ].map((tab) => {
+                const active = activeTab === tab.id;
+                return (
+                  <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`relative flex flex-col items-center justify-center py-1.5 rounded-xl transition ${active ? "bg-emerald-500/15 text-emerald-300" : "text-slate-400 hover:text-slate-200"}`}>
+                    <SvgIcon name={tab.icon} className={`w-5 h-5 ${active ? "text-emerald-400" : ""}`} />
+                    <span className="text-[11px] font-semibold mt-0.5">{tab.label}</span>
+                    {tab.badge > 0 && <span className="absolute top-1 right-4 min-w-[16px] h-4 px-1 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-extrabold flex items-center justify-center">{tab.badge}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+
+          {/* Modals */}
+          <PreviewModal appItem={previewApp} onClose={() => setPreviewApp(null)} onSaveEdit={handleSaveEdit} onOpenApkGuide={() => setShowApkGuide(true)} t={t} />
+          <ProModal
+            open={showProModal}
+            onClose={() => setShowProModal(false)}
+            t={t}
+            upiId={upiId}
+            upiQrImage={upiQrImage}
+            proPrice={proPrice}
+            referralCode={referralCode}
+            paidReferrals={paidReferrals}
+            referralRewardClaimed={referralRewardClaimed}
+            onUnlockPro={() => { setIsPro(true); storage.set("forgeai_is_pro", "true"); }}
+            onClaimReferral={handleClaimReferral}
+          />
+          <ApkGuideModal open={showApkGuide} onClose={() => setShowApkGuide(false)} />
+        </div>
+      );
     }
 
-    function extractHtmlCode(raw) {
-      let text = raw.trim();
-      const fenceMatch = text.match(/```(?:html)?\s*([\s\S]*?)```/i);
-      if (fenceMatch && fenceMatch[1]) {
-        text = fenceMatch[1].trim();
-      }
-      const docIdx = text.search(/<!doctype html/i);
-      if (docIdx > 0) {
-        text = text.slice(docIdx);
-      }
-      return text;
-    }
-
-    /* =========================================================
-       LIVE MOBILE PREVIEW, FULLSCREEN, DOWNLOAD & COPY
-       ========================================================= */
-    function setPreviewDevice(device) {
-      previewDevice = device;
-      const isMobile = device === 'mobile';
-
-      document.getElementById('overlayStage').classList.toggle('mobile-mode', isMobile);
-      document.getElementById('miniIframeWrap').classList.toggle('mobile-mode', isMobile);
-
-      document.getElementById('overlayMobileBtn').classList.toggle('active-mode', isMobile);
-      document.getElementById('overlayDesktopBtn').classList.toggle('active-mode', !isMobile);
-      document.getElementById('miniMobileBtn').classList.toggle('active-mode', isMobile);
-      document.getElementById('miniDesktopBtn').classList.toggle('active-mode', !isMobile);
-    }
-
-    function loadPreviewApp(appObj, openFullscreen = true) {
-      currentPreviewApp = appObj;
-      showingCode = false;
-      document.getElementById('codeViewer').classList.remove('active');
-      document.getElementById('toggleCodeBtn').textContent = '</> View Code';
-
-      document.getElementById('overlayAppTitle').textContent = appObj.name;
-      document.getElementById('miniPreviewTitle').textContent = appObj.name;
-      document.getElementById('fullscreenIframe').srcdoc = appObj.code;
-      document.getElementById('miniIframe').srcdoc = appObj.code;
-      document.getElementById('codeViewer').textContent = appObj.code;
-      document.getElementById('miniPreviewCard').classList.add('active');
-
-      setPreviewDevice(previewDevice);
-
-      if (openFullscreen) {
-        openFullscreenPreview();
-      }
-    }
-
-    function openFullscreenPreview() {
-      if (!currentPreviewApp) return;
-      document.getElementById('previewOverlay').classList.add('active');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function closeFullscreenPreview() {
-      document.getElementById('previewOverlay').classList.remove('active');
-      document.body.style.overflow = '';
-    }
-
-    function toggleCodeView() {
-      showingCode = !showingCode;
-      document.getElementById('codeViewer').classList.toggle('active', showingCode);
-      document.getElementById('toggleCodeBtn').textContent = showingCode ? '📱 Live Preview' : '</> View Code';
-    }
-
-    function openSavedApp(id) {
-      const app = loadSavedApps().find(a => a.id === id);
-      if (app) loadPreviewApp(app, true);
-    }
-
-    function downloadHtmlFile(appObj) {
-      const safeName = (appObj.name || 'forgeai-app')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '') || 'forgeai-app';
-      const blob = new Blob([appObj.code], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${safeName}.html`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast(`⬇️ Downloaded ${safeName}.html`);
-    }
-
-    function downloadCurrentApp() {
-      if (currentPreviewApp) downloadHtmlFile(currentPreviewApp);
-    }
-
-    function downloadAppById(id) {
-      const app = loadSavedApps().find(a => a.id === id);
-      if (app) downloadHtmlFile(app);
-    }
-
-    async function copyText(text, successMsg) {
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast(successMsg);
-      } catch (e) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-        showToast(successMsg);
-      }
-    }
-
-    function copyCurrentCode() {
-      if (currentPreviewApp) copyText(currentPreviewApp.code, '📋 Full HTML code copied!');
-    }
-
-    function copyCodeById(id) {
-      const app = loadSavedApps().find(a => a.id === id);
-      if (app) copyText(app.code, '📋 App code copied!');
-    }
-
-    /* =========================================================
-       REFER & EARN MODAL & SHARING
-       ========================================================= */
-    function openReferModal(hitZero = false) {
-      const modal = document.getElementById('referModal');
-      const heading = document.getElementById('referModalHeading');
-      const sub = document.getElementById('referModalSub');
-
-      if (hitZero || appState.buildsRemaining <= 0) {
-        heading.textContent = '0/2 Free Builds Remaining';
-        sub.textContent = 'You have used your 2 free builds! Share ForgeAI with 15 friends who install and join using your link to automatically unlock +5 extra Free Builds.';
-      } else {
-        heading.textContent = 'Refer & Earn +5 Free Builds';
-        sub.textContent = 'Share your unique referral link with 15 friends. Once 15 referrals are completed, +5 Free Builds are unlocked automatically!';
-      }
-
-      modal.classList.add('active');
-    }
-
-    function closeReferModal() {
-      document.getElementById('referModal').classList.remove('active');
-    }
-
-    function copyReferralLink() {
-      copyText(getReferralLink(), '📋 Referral link copied! Share it with friends.');
-    }
-
-    function shareOnWhatsApp() {
-      const link = getReferralLink();
-      const msg = `⚡ Build complete apps & games in seconds with ForgeAI!\n\nUse my referral code *${appState.referralCode}* and try it here:\n${link}`;
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
-    }
-
-    /* =========================================================
-       UTILITIES
-       ========================================================= */
-    function showToast(message, isError = false) {
-      const container = document.getElementById('toastContainer');
-      const el = document.createElement('div');
-      el.className = 'toast' + (isError ? ' error' : '');
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => el.remove(), 3800);
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    /* =========================================================
-       INIT
-       ========================================================= */
-    captureIncomingReferral();
-    initSettingsInputs();
-    checkReferralMilestone();
-    renderAllUI();
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
   </script>
 </body>
 </html>
